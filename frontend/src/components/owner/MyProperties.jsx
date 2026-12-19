@@ -15,6 +15,8 @@ import {
   ImagePlus, MapPin, Pencil, Plus, Search, Send, Trash2, X,
 } from "lucide-react";
 
+import "../../styles/components/my-properties.css";
+
 const API_BASE = "http://localhost:8000";
 const OWNER_URL = `${API_BASE}/api/owner/properties`;
 const MAX_PHOTOS = 8;
@@ -30,61 +32,11 @@ const EMPTY_FORM = {
   available_rooms: "",
 };
 
-const styles = `
-.mp-page{width:100%;color:var(--text)}.mp-page *{box-sizing:border-box}
-.mp-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}
-.mp-heading h1{font-size:clamp(24px,3vw,31px);margin:0 0 6px}.mp-heading p{font-size:14px;color:var(--muted);margin:0;line-height:1.6}
-.mp-header-actions,.mp-form-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.mp-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 15px;min-height:42px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
-.mp-button.primary{background:var(--primary);color:var(--background);border-color:var(--primary)}
-.mp-button:disabled{opacity:.5;cursor:not-allowed}.mp-button:focus-visible,.mp-field:focus-visible,.mp-upload:focus-within{outline:3px solid var(--primary);outline-offset:2px}
-.mp-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
-.mp-stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:19px}
-.mp-stat-heading{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;gap:8px}.mp-stat-heading svg{color:var(--primary)}.mp-stat-value{margin:9px 0 0;font-weight:800;font-size:27px}
-.mp-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0 15px}.mp-toolbar h2{margin:0;font-size:18px}
-.mp-search{display:flex;align-items:center;gap:9px;padding:0 12px;background:var(--card);border:1px solid var(--border);border-radius:10px;min-width:225px}.mp-search svg{color:var(--muted)}
-.mp-search input{width:100%;padding:12px 0;border:0;outline:none;background:transparent;color:var(--text);font:inherit;font-size:13px}
-.mp-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-.mp-property{background:var(--card);border:1px solid var(--border);border-radius:15px;overflow:hidden;min-width:0}
-.mp-property-cover{position:relative;height:290px;background:#17332d;overflow:hidden}
-.mp-property-image{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;color:#d8f0e9}
-.mp-property-image img{width:100%;height:100%;object-fit:cover;display:block}
-.mp-property-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(5,20,17,.04) 24%,rgba(5,20,17,.35) 56%,rgba(5,20,17,.94) 100%);pointer-events:none}
-.mp-property-details{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:22px;color:#fff}
-.mp-property-details h3{font-size:18px;margin:0 0 8px;color:#fff;text-shadow:0 1px 3px #0008}
-.mp-property-address{display:flex;align-items:center;gap:6px;font-size:12px;color:#e8f3ef}
-.mp-property-meta{display:flex;flex-wrap:wrap;gap:13px;margin-top:14px;font-size:13px;color:#fff}
-.mp-property-meta strong{color:#7af0cd}
-.mp-property-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;flex-wrap:wrap}
-.mp-card-buttons{display:flex;gap:8px;flex-wrap:wrap}
-.mp-card-buttons .mp-button{padding:8px 12px;min-height:36px;font-size:12px}
-.mp-status{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:99px;padding:6px 11px;background:var(--soft);color:var(--muted);font-size:12px;font-weight:700;text-transform:capitalize}
-.mp-status.published{color:var(--primary)}
-.mp-empty{background:var(--card);border:1px dashed var(--border);border-radius:15px;text-align:center;padding:46px 24px;color:var(--muted)}
-.mp-empty svg{color:var(--primary)}.mp-empty h3{color:var(--text);margin:12px 0 8px}.mp-empty p{max-width:450px;margin:0 auto;line-height:1.7;font-size:13px}
-.mp-notice{background:var(--soft);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:13px 15px;margin:15px 0;font-size:13px;line-height:1.6}.mp-notice.error{border-color:#c96565}
-.mp-form{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:23px;margin:0 0 24px}
-.mp-form-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.mp-form-header h2{margin:0;font-size:19px}
-.mp-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.mp-label{display:grid;gap:8px;font-size:13px;font-weight:700}.mp-label.wide{grid-column:1/-1}
-.mp-field{width:100%;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--background);color:var(--text);font:inherit;font-size:13px}
-textarea.mp-field{min-height:95px;resize:vertical}
-.mp-photos{background:var(--soft);border:1px dashed var(--border);border-radius:12px;padding:16px;margin-top:19px}
-.mp-photos h3{margin:0 0 7px;font-size:14px}.mp-photos p{margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.6}
-.mp-upload{display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:9px;padding:10px 13px;font-size:13px;font-weight:700}
-.mp-upload input{display:none}.mp-photo-count{margin-left:10px;font-size:12px;color:var(--muted)}
-.mp-preview-list{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.mp-preview{position:relative;width:105px;height:85px;border:1px solid var(--border);border-radius:9px;overflow:hidden}.mp-preview img{width:100%;height:100%;object-fit:cover}
-.mp-preview button{position:absolute;right:4px;top:4px;border:0;background:#152522;color:#fff;border-radius:50%;width:25px;height:25px;cursor:pointer;display:grid;place-items:center}
-.mp-form-actions{justify-content:flex-end;margin-top:22px}
-@media(max-width:760px){.mp-header{flex-direction:column}.mp-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.mp-list,.mp-fields{grid-template-columns:1fr}.mp-toolbar{align-items:stretch;flex-direction:column}.mp-search{min-width:0}}
-@media(max-width:480px){.mp-overview{grid-template-columns:1fr}.mp-form{padding:16px}.mp-property-cover{height:260px}}
-`;
-
 function formatPeso(value) {
   const amount = Number(value);
   if (!Number.isFinite(amount) || amount < 0) return "—";
   return new Intl.NumberFormat("en-PH", {
-    style: "currency", currency: "PHP", maximumFractionDigits: 0,
+    style: "currency", currency: "PHP", minimumFractionDigits: 2, maximumFractionDigits: 2,
   }).format(amount);
 }
 
@@ -127,6 +79,38 @@ async function failureMessage(response, fallback) {
   return fallback;
 }
 
+function ListingPreview({ property, upload }) {
+  const cover = property.cover_photo_url || property.photo_urls?.[0];
+  const photo = upload || (/^https?:\/\//.test(cover) ? cover : null);
+  const [failed, setFailed] = useState(null);
+  const available = property.available_rooms;
+  const total = property.total_rooms;
+  const valid = available !== "" && available != null && Number.isInteger(+total) && +total > 0 && Number.isInteger(+available) &&
+    +available >= 0 && +available <= +total;
+  return (
+    <>
+      <div className="mp-image">
+        {photo && photo !== failed
+          ? <img src={photo} alt={property.name || "Property preview"} onError={() => setFailed(photo)} />
+          : <Building2 size={44} />}
+        <span className={`mp-status ${property.status || "draft"}`}>{property.status || "draft"}</span>
+      </div>
+      <div className="mp-info">
+        <h3>{property.name || "Property name"}</h3>
+        <p><MapPin size={15} />{property.address || "Property address"}</p>
+        <div className="mp-price"><strong>{property.monthly_rent ? formatPeso(property.monthly_rent) : "?"}</strong> / month</div>
+        <div className="mp-rooms">
+          <DoorOpen size={16} />
+          {valid ? `${available} of ${total} ${+total === 1 ? "room" : "rooms"} available` : "Check room counts"}
+        </div>
+        {valid && <div className="mp-track" aria-hidden="true">
+          <div style={{ width: `${100 * available / total}%` }} />
+        </div>}
+      </div>
+    </>
+  );
+}
+
 export default function MyProperties({ account, onBack }) {
   const isOwner = account?.role === "property_owner";
   const formRef = useRef(null);
@@ -142,6 +126,7 @@ export default function MyProperties({ account, onBack }) {
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
   const [publishingId, setPublishingId] = useState(null);
+  const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
   const isEditing = editingId !== null;
 
@@ -189,7 +174,8 @@ export default function MyProperties({ account, onBack }) {
 
   function showForm() {
     window.requestAnimationFrame(() => {
-      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      formRef.current?.focus({ preventScroll: true });
+      formRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
     });
   }
 
@@ -271,7 +257,7 @@ export default function MyProperties({ account, onBack }) {
         throw new Error(await failureMessage(response, "The server rejected this property change."));
       }
       closeFormAfterSave();
-      setNotice(isEditing ? "Property details updated successfully." : "Property saved successfully by the server as a draft.");
+      setNotice(isEditing ? "Property details updated successfully." : "Property saved as a draft. Publish it when you are ready.");
       await loadProperties();
     } catch (caught) {
       setFormError(requestSent
@@ -291,7 +277,7 @@ export default function MyProperties({ account, onBack }) {
 
   async function publishProperty(property) {
     if (saving || publishingId !== null || !isOwner || property.status !== "draft") return;
-    if (!window.confirm(`Publish "${property.name}"? It will be ready for renters to discover once the renter page is connected.`)) return;
+    if (!window.confirm(`Publish "${property.name}"? Renters will be able to find this listing in Discover Dorms.`)) return;
     setPublishingId(property.id);
     setNotice("");
     let requestSent = false;
@@ -317,7 +303,9 @@ export default function MyProperties({ account, onBack }) {
     }
   }
 
+  const editing = properties.find(property => property.id === editingId);
   const filtered = properties.filter((property) => {
+    if (status !== "all" && property.status !== status) return false;
     const query = search.trim().toLowerCase();
     return String(property.name ?? "").toLowerCase().includes(query) ||
       String(property.address ?? "").toLowerCase().includes(query);
@@ -331,15 +319,14 @@ export default function MyProperties({ account, onBack }) {
 
   return (
     <section className="mp-page">
-      <style>{styles}</style>
       <div className="mp-header">
         <div className="mp-heading">
-          <h1>My Properties</h1>
-          <p>Manage your dorm listings, room availability, and rental information.</p>
+          <h1>Your property portfolio</h1>
+          <p>Manage listings, monthly rent, and room availability.</p>
         </div>
         <div className="mp-header-actions">
           {onBack && <button type="button" className="mp-button" onClick={onBack}>
-            <ArrowLeft size={17} /> Home
+            <ArrowLeft size={17} /> Dashboard
           </button>}
           <button type="button" className="mp-button primary"
             disabled={formOpen || saving || publishingId !== null} onClick={startNew}>
@@ -364,87 +351,104 @@ export default function MyProperties({ account, onBack }) {
       {notice && <div className="mp-notice" role="status">{notice}</div>}
 
       {formOpen && (
-        <form ref={formRef} className="mp-form" onSubmit={submitListing}>
+        <form ref={formRef} tabIndex={-1} aria-labelledby="mp-title" className="mp-form" onSubmit={submitListing}>
           <div className="mp-form-header">
-            <h2>{isEditing ? "Edit Property" : "New Property Listing"}</h2>
+            <h2 id="mp-title">{isEditing ? "Edit Property" : "New Property Listing"}</h2>
             <button type="button" className="mp-button" aria-label="Close form"
               disabled={saving} onClick={closeForm}><X size={18} /></button>
           </div>
-          <div className="mp-fields">
-            <label className="mp-label wide">Dorm / Property Name
-              <input className="mp-field" required maxLength={120}
-                placeholder="e.g. Greenview Dormitory" value={form.name}
-                onChange={(e) => updateField("name", e.target.value)} />
-            </label>
-            <label className="mp-label wide">Complete Address
-              <input className="mp-field" required maxLength={250}
-                placeholder="Street, barangay, city" value={form.address}
-                onChange={(e) => updateField("address", e.target.value)} />
-            </label>
-            <label className="mp-label">Monthly Rent (PHP)
-              <input className="mp-field" type="number" min="1" step="0.01" required
-                placeholder="3500" value={form.monthly_rent}
-                onChange={(e) => updateField("monthly_rent", e.target.value)} />
-            </label>
-            <label className="mp-label">Total Rooms
-              <input className="mp-field" type="number" min="1" step="1" required
-                placeholder="10" value={form.total_rooms}
-                onChange={(e) => updateField("total_rooms", e.target.value)} />
-            </label>
-            <label className="mp-label">Available Rooms
-              <input className="mp-field" type="number" min="0" step="1" required
-                placeholder="8" value={form.available_rooms}
-                onChange={(e) => updateField("available_rooms", e.target.value)} />
-            </label>
-            <label className="mp-label wide">Property Description
-              <textarea className="mp-field" required maxLength={1500}
-                placeholder="Describe rooms, facilities, and property rules."
-                value={form.description}
-                onChange={(e) => updateField("description", e.target.value)} />
-            </label>
-          </div>
-          {isEditing ? (
-            <div className="mp-notice">Existing photos will stay unchanged when you update the property details.</div>
-          ) : (
-            <div className="mp-photos">
-              <h3><Camera size={16} style={{ verticalAlign: "middle" }} /> Property Photos</h3>
-              <p>Upload at least three images of your dorm. Maximum eight images, 5 MB each.</p>
-              <label className="mp-upload"><ImagePlus size={17} /> Choose Photos
-                <input type="file" accept="image/jpeg,image/png,image/webp"
-                  multiple disabled={saving} onChange={addPhotos} />
-              </label>
-              <span className="mp-photo-count">{photos.length} / {MAX_PHOTOS} selected</span>
-              <div className="mp-preview-list">
-                {previewUrls.map((url, index) => (
-                  <div className="mp-preview" key={url}>
-                    <img src={url} alt={`Property photo ${index + 1}`} />
-                    <button type="button" disabled={saving}
-                      aria-label={`Remove photo ${index + 1}`}
-                      onClick={() => setPhotos((old) => old.filter((_, i) => i !== index))}>
-                      <Trash2 size={13} />
-                    </button>
-                  </div>
-                ))}
+          <div className="mp-editor">
+            <div>
+              <div className="mp-fields">
+                <label className="mp-label wide">Dorm / Property Name
+                  <input className="mp-field" required maxLength={120}
+                    placeholder="e.g. Greenview Dormitory" value={form.name}
+                    onChange={(e) => updateField("name", e.target.value)} />
+                </label>
+                <label className="mp-label wide">Complete Address
+                  <input className="mp-field" required maxLength={250}
+                    placeholder="Street, barangay, city" value={form.address}
+                    onChange={(e) => updateField("address", e.target.value)} />
+                </label>
+                <label className="mp-label">Monthly Rent (PHP)
+                  <input className="mp-field" type="number" min="1" step="0.01" required
+                    placeholder="3500" value={form.monthly_rent}
+                    onChange={(e) => updateField("monthly_rent", e.target.value)} />
+                </label>
+                <label className="mp-label">Total Rooms
+                  <input className="mp-field" type="number" min="1" step="1" required
+                    placeholder="10" value={form.total_rooms}
+                    onChange={(e) => updateField("total_rooms", e.target.value)} />
+                </label>
+                <label className="mp-label">Available Rooms
+                  <input className="mp-field" type="number" min="0" step="1" required
+                    placeholder="8" value={form.available_rooms}
+                    onChange={(e) => updateField("available_rooms", e.target.value)} />
+                </label>
+                <label className="mp-label wide">Property Description
+                  <textarea rows={5} className="mp-field" required maxLength={1500}
+                    placeholder="Describe rooms, facilities, and property rules."
+                    value={form.description}
+                    onChange={(e) => updateField("description", e.target.value)} />
+                  <small>{form.description.length} / 1500 characters</small>
+                </label>
               </div>
+              {isEditing ? (
+                <div className="mp-notice">Existing photos will stay unchanged when you update the property details.</div>
+              ) : (
+                <div className="mp-photos">
+                  <h3><Camera size={16} style={{ verticalAlign: "middle" }} /> Property Photos</h3>
+                  <p>Choose 3 to 8 JPG, PNG, or WebP photos, up to 5 MB each.</p>
+                  <label className="mp-upload"><ImagePlus size={17} /> Choose Photos
+                    <input type="file" accept="image/jpeg,image/png,image/webp"
+                      multiple disabled={saving} onChange={addPhotos} />
+                  </label>
+                  <span className="mp-photo-count">{photos.length} / {MAX_PHOTOS} selected</span>
+                  <div className="mp-preview-list">
+                    {previewUrls.map((url, index) => (
+                      <div className="mp-preview" key={url}>
+                        <img src={url} alt={`Property photo ${index + 1}`} />
+                        <button type="button" disabled={saving}
+                          aria-label={`Remove photo ${index + 1}`}
+                          onClick={() => setPhotos((old) => old.filter((_, i) => i !== index))}>
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
-          )}
+            <aside className="mp-live">
+              <h3>Listing preview</h3>
+              <div className="mp-property">
+                <ListingPreview property={{ ...editing, ...form }} upload={previewUrls[0]} />
+              </div>
+            </aside>
+          </div>
           {formError && <div className="mp-notice error" role="alert">{formError}</div>}
           <div className="mp-form-actions">
             <button type="button" className="mp-button" disabled={saving} onClick={closeForm}>Cancel</button>
             <button type="submit" className="mp-button primary" disabled={saving || publishingId !== null}>
-              {saving ? "Saving…" : isEditing ? "Save Changes" : "Save Property"}
+              {saving ? "Saving…" : isEditing ? "Save Changes" : "Save Draft"}
             </button>
           </div>
         </form>
       )}
 
       <div className="mp-toolbar">
-        <h2>Property Listings</h2>
+        <h2>Property listings <span aria-live="polite">{filtered.length}</span></h2>
         <label className="mp-search"><Search size={16} />
-          <input type="search" placeholder="Search properties"
+          <input type="search" placeholder="Search by name or address"
             aria-label="Search properties" value={search}
             onChange={(e) => setSearch(e.target.value)} />
         </label>
+        <select aria-label="Listing status" value={status} onChange={event => setStatus(event.target.value)}>
+          <option value="all">All statuses</option>
+          <option value="published">Published</option>
+          <option value="draft">Draft</option>
+          <option value="archived">Archived</option>
+        </select>
       </div>
 
       {loading ? (
@@ -457,50 +461,31 @@ export default function MyProperties({ account, onBack }) {
         </div>
       ) : filtered.length === 0 ? (
         <div className="mp-empty"><Building2 size={33} />
-          <h3>{search ? "No Matching Properties" : "No Properties Yet"}</h3>
-          <p>{search ? "Try another name or address." : "Click Add Property to create your first dorm listing."}</p>
+          <h3>{properties.length ? "No Matching Properties" : "No Properties Yet"}</h3>
+          <p>{properties.length ? "Try another name, address, or status." : "Click Add Property to create your first dorm listing."}</p>
+          {properties.length > 0 && <button type="button" className="mp-button"
+            onClick={() => { setSearch(""); setStatus("all"); }}>Clear filters</button>}
         </div>
       ) : (
         <div className="mp-list">
           {filtered.map((property) => {
-            const photo = property.cover_photo_url || property.photo_urls?.[0];
             const isPublishing = publishingId === property.id;
-            const published = property.status === "published";
             return (
               <article className="mp-property" key={property.id}>
-                <div className="mp-property-cover">
-                  <div className="mp-property-image">
-                    {photo && /^https?:\/\//.test(photo)
-                      ? <img src={photo} alt={`${property.name} property`} />
-                      : <Building2 size={44} />}
-                  </div>
-                  <div className="mp-property-details">
-                    <h3>{property.name}</h3>
-                    <div className="mp-property-address"><MapPin size={15} />{property.address}</div>
-                    <div className="mp-property-meta">
-                      <span><strong>{formatPeso(property.monthly_rent)}</strong> / month</span>
-                      <span>{property.available_rooms ?? "—"} rooms available</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="mp-property-footer">
-                  <span className={`mp-status ${published ? "published" : ""}`}>
-                    {property.status || "draft"}
-                  </span>
-                  <div className="mp-card-buttons">
-                    <button type="button" className="mp-button"
-                      disabled={saving || publishingId !== null || property.status === "archived"}
-                      onClick={() => startEdit(property)}>
-                      <Pencil size={15} /> Edit
+                <ListingPreview property={property} />
+                <div className="mp-card-buttons">
+                  <button type="button" className="mp-button"
+                    disabled={saving || publishingId !== null || property.status === "archived"}
+                    onClick={() => startEdit(property)}>
+                    <Pencil size={15} /> Edit
+                  </button>
+                  {property.status === "draft" && (
+                    <button type="button" className="mp-button primary"
+                      disabled={saving || publishingId !== null}
+                      onClick={() => publishProperty(property)}>
+                      <Send size={15} /> {isPublishing ? "Publishing…" : "Publish"}
                     </button>
-                    {!published && property.status !== "archived" && (
-                      <button type="button" className="mp-button primary"
-                        disabled={saving || publishingId !== null}
-                        onClick={() => publishProperty(property)}>
-                        <Send size={15} /> {isPublishing ? "Publishing…" : "Publish"}
-                      </button>
-                    )}
-                  </div>
+                  )}
                 </div>
               </article>
             );

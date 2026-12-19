@@ -24,7 +24,7 @@ import {
   Clock3,
   Inbox,
   MapPin,
-  MessageSquareText,
+  Building2,
   MessagesSquare,
   Send,
   RefreshCw,
@@ -36,92 +36,11 @@ import {
   XCircle,
 } from "lucide-react";
 
+import "../../styles/components/my-inquiries.css";
+
 const API_BASE = "http://localhost:8000";
 const INQUIRIES_PATH = "/api/rental-inquiries";
 const STATUSES = ["pending", "accepted", "rejected", "withdrawn"];
-
-const styles = `
-.mi-page{width:100%;min-width:0;color:var(--text);font-family:inherit}
-.mi-page *{box-sizing:border-box}
-.mi-header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:22px}
-.mi-header h1{font-size:clamp(24px,3vw,31px);font-weight:800;margin:0 0 7px}
-.mi-header p{font-size:13px;color:var(--muted);margin:0;line-height:1.7}
-.mi-header-actions{display:flex;gap:9px;flex-wrap:wrap}
-.mi-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:41px;padding:10px 14px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:10px;font:inherit;font-size:13px;font-weight:750;cursor:pointer}
-.mi-button.primary{background:var(--primary);border-color:var(--primary);color:var(--background)}
-.mi-button:disabled{opacity:.5;cursor:not-allowed}
-.mi-button:hover:not(:disabled){filter:brightness(.96)}
-.mi-page button:focus-visible,.mi-page input:focus-visible,.mi-page select:focus-visible,.mi-page textarea:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
-.mi-intro{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:20px;margin-bottom:19px}
-.mi-intro-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
-.mi-intro-icon{display:grid;place-items:center;width:41px;height:41px;border-radius:12px;background:var(--soft);color:var(--primary)}
-.mi-intro h2{margin:0;font-size:17px}
-.mi-intro p{color:var(--muted);font-size:13px;line-height:1.7;margin:0}
-.mi-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:19px}
-.mi-stat{min-width:0;border:1px solid var(--border);background:var(--card);border-radius:13px;padding:15px}
-.mi-stat-label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
-.mi-stat-label svg{color:var(--primary)}
-.mi-stat strong{display:block;margin-top:10px;font-size:26px;line-height:1.1}
-.mi-toolbar{display:flex;gap:11px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
-.mi-search{flex:1;min-width:210px;display:flex;align-items:center;gap:9px;padding:0 12px;border:1px solid var(--border);border-radius:11px;background:var(--card);color:var(--muted)}
-.mi-search input{flex:1;min-width:0;padding:12px 0;background:transparent;color:var(--text);font:inherit;font-size:13px;border:0;outline:none}
-.mi-clear{border:0;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:4px}
-.mi-filter{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:11px;padding:0 11px;background:var(--card);color:var(--muted);font-size:13px}
-.mi-filter select{color:var(--text);background:transparent;border:0;outline:0;font:inherit;font-size:13px;padding:12px 3px;cursor:pointer}
-.mi-filter option{background:var(--card);color:var(--text)}
-.mi-results{margin:0 0 13px;color:var(--muted);font-size:12px}
-.mi-list{display:grid;gap:14px}
-.mi-card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:20px;min-width:0}
-.mi-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-.mi-card h3{font-size:18px;line-height:1.4;margin:0 0 7px;overflow-wrap:anywhere}
-.mi-address{display:flex;align-items:flex-start;gap:7px;color:var(--muted);font-size:12px;line-height:1.65}
-.mi-address svg{flex-shrink:0;margin-top:2px}
-.mi-status{display:inline-flex;align-items:center;gap:6px;border-radius:8px;background:var(--soft);color:var(--primary);font-size:11px;font-weight:800;padding:7px 10px;text-transform:capitalize;white-space:nowrap}
-.mi-status.rejected,.mi-status.withdrawn{color:var(--muted)}
-.mi-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0;padding:15px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
-.mi-meta-label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;margin-bottom:6px}
-.mi-meta-value{font-size:13px;font-weight:700;overflow-wrap:anywhere}
-.mi-message{background:var(--soft);border-radius:10px;padding:14px;margin-top:10px}
-.mi-message strong{display:flex;align-items:center;gap:7px;font-size:12px;margin-bottom:7px}
-.mi-message p{font-size:13px;line-height:1.7;margin:0;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
-.mi-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;flex-wrap:wrap}
-.mi-card-bottom p{margin:0;color:var(--muted);font-size:12px;line-height:1.7;flex:1;min-width:210px}
-.mi-card-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.mi-confirm{margin-top:14px;background:var(--soft);border:1px solid var(--border);border-radius:11px;padding:15px}
-.mi-confirm strong{font-size:14px}
-.mi-confirm p{color:var(--muted);font-size:12px;line-height:1.65;margin:7px 0 12px}
-.mi-confirm-actions{display:flex;gap:9px;flex-wrap:wrap}
-.mi-notice{display:flex;align-items:flex-start;gap:9px;border:1px solid var(--border);background:var(--soft);border-radius:11px;padding:14px;margin-bottom:17px;color:var(--text);font-size:13px;line-height:1.65}
-.mi-notice svg{flex-shrink:0;color:var(--primary);margin-top:2px}
-.mi-state{background:var(--card);border:1px dashed var(--border);border-radius:15px;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:32px 20px}
-.mi-state svg{color:var(--primary)}
-.mi-state h3{font-size:17px;margin:0}
-.mi-state p{font-size:13px;line-height:1.7;color:var(--muted);max-width:470px;margin:0}
-.mi-note{font-size:12px;line-height:1.7;color:var(--muted);margin:20px 0 0}
-/* File 33: renter conversation panel (same theme tokens as File 24). */
-.mi-thread{margin-top:17px;padding:17px;border-radius:12px;border:1px solid var(--border);background:var(--background);min-width:0}
-.mi-thread-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
-.mi-thread-head h3{display:flex;align-items:center;gap:8px;font-size:15px;margin:0}
-.mi-thread-head h3 svg{color:var(--primary)}
-.mi-thread-note{font-size:12px;line-height:1.6;color:var(--muted);margin:8px 0 14px}
-.mi-thread-messages{display:grid;gap:12px;max-height:430px;overflow-y:auto;padding:4px 3px 12px}
-.mi-chat-row{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
-.mi-chat-row.renter{align-items:flex-end}
-.mi-chat-label{font-size:11px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
-.mi-chat-bubble{max-width:min(86%,650px);background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
-.mi-chat-row.renter .mi-chat-bubble{background:var(--soft);border-color:var(--border)}
-.mi-chat-empty{border:1px dashed var(--border);border-radius:10px;padding:20px;text-align:center;color:var(--muted);font-size:13px}
-.mi-reply-form{margin-top:12px;padding-top:15px;border-top:1px solid var(--border);display:grid;gap:9px}
-.mi-reply-form label{font-size:12px;font-weight:750}
-.mi-reply-form textarea{width:100%;min-height:90px;max-height:220px;resize:vertical;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:13px;line-height:1.6;padding:11px 12px}
-.mi-reply-form textarea:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
-.mi-reply-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.mi-thread-feedback{border-radius:10px;background:var(--soft);border:1px solid var(--border);color:var(--text);font-size:12px;line-height:1.65;padding:12px;margin:10px 0}
-.mi-thread-feedback.error{border-style:dashed}
-.mi-thread-closed{color:var(--muted);font-size:12px;line-height:1.7;margin:12px 0 0}
-@media(max-width:900px){.mi-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.mi-meta{grid-template-columns:1fr}.mi-card{padding:15px}.mi-toolbar{flex-direction:column;align-items:stretch}.mi-search{width:100%}.mi-filter{width:max-content;max-width:100%}.mi-header-actions{width:100%}}
-`;
 
 async function apiJson(path, options = {}) {
   const response = await fetch(`${API_BASE}${path}`, {
@@ -150,14 +69,14 @@ function apiError(response, data, fallback) {
   return fallback;
 }
 
-function formatDateTime(value) {
+function formatDateTime(value, part) {
   if (!value) return "—";
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) return "—";
   return new Intl.DateTimeFormat("en-PH", {
     timeZone: "Asia/Manila",
-    year: "numeric", month: "short", day: "numeric",
-    hour: "numeric", minute: "2-digit",
+    ...(part !== "time" && { year: "numeric", month: "short", day: "numeric" }),
+    ...(part !== "date" && { hour: "numeric", minute: "2-digit" }),
   }).format(parsed);
 }
 
@@ -338,6 +257,11 @@ function InquiryConversation({ inquiryId }) {
     }
   }
 
+  const log = useRef(null);
+  useEffect(() => {
+    if (log.current) log.current.scrollTop = log.current.scrollHeight;
+  }, [thread, loading]);
+
   const canReply = Boolean(thread?.inquiry?.can_reply) && !deliveryUncertain;
   const messages = Array.isArray(thread?.messages) ? thread.messages : [];
 
@@ -361,20 +285,23 @@ function InquiryConversation({ inquiryId }) {
             Only you and this property's owner can view this conversation.
             {thread?.has_older_replies ? " Showing the latest 200 replies." : ""}
           </p>
-          <div className="mi-thread-messages" role="log" aria-label="Inquiry conversation" aria-live="polite">
+          <div ref={log} tabIndex={0} className="mi-thread-messages" role="log" aria-label="Inquiry conversation" aria-live="polite">
             {messages.length === 0 ? (
-              <div className="mi-chat-empty">No text messages yet. Send a reply to begin.</div>
+              <div className="mi-chat-empty">No messages yet.</div>
             ) : messages.map((message, index) => {
               const renter = message.sender_role === "renter";
+              const day = formatDateTime(message.created_at, "date");
               return (
-                <div className={`mi-chat-row ${renter ? "renter" : ""}`}
-                  key={message.kind === "initial_inquiry" ? "initial" : `reply-${message.id ?? index}`}>
-                  <span className="mi-chat-label">
-                    {renter ? "You · Renter" : "Property Owner"}
-                    {message.kind === "initial_inquiry" ? " · Original inquiry" : ""}
-                    {message.created_at ? ` · ${formatDateTime(message.created_at)}` : ""}
-                  </span>
-                  <div className="mi-chat-bubble">{message.message_text}</div>
+                <div key={message.kind === "initial_inquiry" ? "initial" : message.id ?? index}>
+                  {(!index || day !== formatDateTime(messages[index - 1].created_at, "date")) &&
+                    <div className="mi-day">{day}</div>}
+                  <div className={`mi-chat-row ${renter ? "renter" : ""}`}>
+                    <small>{renter ? "You" : "Property owner"}
+                      {message.kind === "initial_inquiry" && " / Original inquiry"}
+                    </small>
+                    <div className="mi-chat-bubble">{message.message_text}</div>
+                    <small>{formatDateTime(message.created_at, "time")}</small>
+                  </div>
                 </div>
               );
             })}
@@ -388,7 +315,7 @@ function InquiryConversation({ inquiryId }) {
                 value={replyText}
                 onChange={(event) => setReplyText(event.target.value)}
                 maxLength={1000}
-                rows={3}
+                rows={2}
                 placeholder="Type your message to the property owner..."
                 disabled={sending || deliveryUncertain}
               />
@@ -540,10 +467,42 @@ export default function MyInquiries({ account, onBack }) {
     }
   }
 
+  const page = useRef(null);
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    if (!isRenter) return;
+    const observer = new ResizeObserver(([entry]) => setWide(entry.contentRect.width >= 800));
+    observer.observe(page.current);
+    return () => observer.disconnect();
+  }, [isRenter]);
+
+  const item = visible.find(row => row.id === openThreadId) || (wide ? visible[0] : null);
+  const pending = item?.status === "pending";
+  const dialog = useRef(null);
+  useEffect(() => {
+    if (confirmingId !== null) dialog.current?.showModal();
+  }, [confirmingId]);
+
+  const lastEntry = useRef(null);
+
+  function selectInquiry(id, entry) {
+    if (entry) lastEntry.current = entry;
+    setOpenThreadId(id);
+    if (!wide) requestAnimationFrame(() => {
+      if (id === null && lastEntry.current?.isConnected) {
+        lastEntry.current.focus();
+        return;
+      }
+      const target = page.current?.querySelector(id === null ? ".mi-search input" : ".mi-return");
+      target?.focus({ preventScroll: true });
+      page.current?.scrollIntoView({ block: "start" });
+    });
+  }
+
   if (!isRenter) {
     return (
       <section className="mi-page">
-        <style>{styles}</style>
+
         <div className="mi-state" role="alert">
           <ShieldCheck size={34} />
           <h3>Renter Account Required</h3>
@@ -554,18 +513,25 @@ export default function MyInquiries({ account, onBack }) {
   }
 
   return (
-    <section className="mi-page">
-      <style>{styles}</style>
-
+    <section ref={page} className={`mi-page ${item && !wide ? "reading" : ""}`}>
       <div className="mi-header">
         <div>
-          <h1>My Inquiries</h1>
-          <p>Track your requests and messages with property owners.</p>
+          <h1>Your rental inquiries</h1>
+          <p>Track requests and chat with property owners.</p>
         </div>
+        <svg className="mi-art" width="136" height="84" viewBox="0 0 136 84" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round">
+          <circle cx="66" cy="42" r="41" fill="currentColor" opacity=".09"/>
+          <path d="M43 65V33L69 12l26 21v32H43Z" fill="var(--card)"/>
+          <path d="M36 36 69 9l33 27M61 65V43h16v22" strokeWidth="5"/>
+          <rect x="12" y="43" width="46" height="31" rx="5" fill="var(--card)"/>
+          <path d="m14 46 21 15 21-15"/>
+          <path d="M91 16h29q6 0 6 6v17q0 6-6 6h-16l-10 9v-9h-3q-6 0-6-6V22q0-6 6-6Z" fill="currentColor"/>
+          <path d="M96 31h1m8 0h1m8 0h1" stroke="var(--card)" strokeLinecap="round" strokeWidth="4"/>
+        </svg>
         <div className="mi-header-actions">
           {typeof onBack === "function" && (
             <button type="button" className="mi-button" onClick={onBack}>
-              <ArrowLeft size={16} /> Home
+              <ArrowLeft size={16} /> Dashboard
             </button>
           )}
           <button type="button" className="mi-button" onClick={refresh}
@@ -575,34 +541,26 @@ export default function MyInquiries({ account, onBack }) {
         </div>
       </div>
 
-      <div className="mi-intro">
-        <div className="mi-intro-top">
-          <span className="mi-intro-icon"><Inbox size={23} /></span>
-          <h2>Your Rental Inquiry History</h2>
-        </div>
-        <p>
-          Review your inquiries and open a conversation to read the owner's replies or ask follow-up questions.
-          An accepted inquiry is not yet a room assignment or rental agreement.
-        </p>
-      </div>
-
-      <div className="mi-stats" aria-label="Inquiry totals">
+      <div className="mi-stats" role="group" aria-label="Filter by inquiry status">
         {[
-          ["Total Inquiries", totals.total, Inbox],
-          ["Pending", totals.pending, Clock3],
-          ["Accepted", totals.accepted, CheckCircle2],
-          ["Rejected", totals.rejected, XCircle],
-        ].map(([label, count, Icon]) => (
-          <div className="mi-stat" key={label}>
-            <span className="mi-stat-label"><Icon size={17} /> {label}</span>
-            <strong>{count}</strong>
-          </div>
+          ["all", "Total inquiries", totals.total, Inbox],
+          ["pending", "Pending", totals.pending, Clock3],
+          ["accepted", "Accepted", totals.accepted, CheckCircle2],
+          ["rejected", "Rejected", totals.rejected, XCircle],
+        ].map(([value, label, count, Icon]) => (
+          <button type="button" className={`mi-stat ${value}`} key={value}
+            aria-pressed={statusFilter === value} onClick={() => setStatusFilter(value)}>
+            <Icon size={19} /> {label}<strong>{count}</strong>
+          </button>
         ))}
       </div>
 
       {notice && (
-        <div className="mi-notice" role={notice.type === "error" ? "alert" : "status"}>
+        <div className={`mi-notice ${notice.type}`} role={notice.type === "error" ? "alert" : "status"}>
           <ShieldCheck size={18} /> <span>{notice.text}</span>
+          {outcomeUncertainId !== null && (
+            <button type="button" className="mi-button" onClick={refresh}>Refresh status</button>
+          )}
         </div>
       )}
 
@@ -619,7 +577,6 @@ export default function MyInquiries({ account, onBack }) {
         </label>
         <label className="mi-filter">
           <SlidersHorizontal size={17} />
-          Status
           <select aria-label="Filter inquiry status" value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value)}>
             <option value="all">All statuses</option>
@@ -638,7 +595,7 @@ export default function MyInquiries({ account, onBack }) {
 
       {loading ? (
         <div className="mi-state" role="status">
-          <RefreshCw size={33} /><h3>Loading Your Inquiries</h3>
+          <div className="mi-skeleton" />
           <p>Retrieving your inquiry history from Dormora.</p>
         </div>
       ) : error ? (
@@ -661,97 +618,83 @@ export default function MyInquiries({ account, onBack }) {
           )}
         </div>
       ) : (
-        <div className="mi-list">
-          {visible.map((item) => {
-            const pending = item.status === "pending";
-            return (
-              <article className="mi-card" key={item.id}>
-                <div className="mi-card-head">
-                  <div>
-                    <h3>{item.property_name || `Property #${item.property_id}`}</h3>
-                    <div className="mi-address">
-                      <MapPin size={14} />
-                      <span>{item.property_address || `Property ID #${item.property_id}`} · Inquiry #{item.id}</span>
-                    </div>
-                  </div>
-                  <StatusBadge status={item.status} />
+        <div className="mi-inbox">
+          <nav className="mi-list" aria-label="Rental inquiries">
+            {visible.map(row => (
+              <button type="button" key={row.id} className="mi-entry"
+                aria-current={row.id === item?.id} onClick={event => selectInquiry(row.id, event.currentTarget)}>
+                <span className="mi-line"><Building2 size={18} />
+                  <strong>{row.property_name || `Property #${row.property_id}`}</strong>
+                </span>
+                <span className="mi-line"><StatusBadge status={row.status} /> Inquiry #{row.id}</span>
+                <span className="mi-preview">{row.message || "No message was included."}</span>
+                <small>{formatDateTime(row.created_at)}</small>
+              </button>
+            ))}
+          </nav>
+          {item && (
+            <article className="mi-card" key={item.id}>
+              {!wide && <button type="button" className="mi-button mi-return"
+                onClick={() => selectInquiry(null)}><ArrowLeft size={16}/> Back to inquiries</button>}
+              <div className="mi-card-head">
+                <h2>{item.property_name || `Property #${item.property_id}`}</h2>
+                <StatusBadge status={item.status} />
+              </div>
+              <div className="mi-line"><MapPin size={14} />
+                {item.property_address || `Property ID #${item.property_id}`} / Inquiry #{item.id}
+              </div>
+              <div className="mi-meta">
+                <div>
+                  <span className="mi-meta-label"><Wallet size={14} /> Monthly rent</span>
+                  <span className="mi-meta-value">{formatPeso(item.monthly_rent)}</span>
                 </div>
-
-                <div className="mi-meta">
-                  <div>
-                    <span className="mi-meta-label"><Wallet size={14} /> Monthly rent</span>
-                    <span className="mi-meta-value">{formatPeso(item.monthly_rent)}</span>
-                  </div>
-                  <div>
-                    <span className="mi-meta-label"><CalendarDays size={14} /> Preferred move-in</span>
-                    <span className="mi-meta-value">{formatMoveIn(item.preferred_move_in_date)}</span>
-                  </div>
-                  <div>
-                    <span className="mi-meta-label"><Clock3 size={14} /> Submitted</span>
-                    <span className="mi-meta-value">{formatDateTime(item.created_at)}</span>
-                  </div>
+                <div>
+                  <span className="mi-meta-label"><CalendarDays size={14} /> Preferred move-in</span>
+                  <span className="mi-meta-value">{formatMoveIn(item.preferred_move_in_date)}</span>
                 </div>
-
-                <div className="mi-message">
-                  <strong><MessageSquareText size={15} /> Your message</strong>
-                  <p>{item.message || "No message was included."}</p>
+                <div>
+                  <span className="mi-meta-label"><Clock3 size={14} /> Submitted</span>
+                  <span className="mi-meta-value">{formatDateTime(item.created_at)}</span>
                 </div>
-
-                <div className="mi-card-bottom">
+              </div>
+              <div className="mi-card-bottom">
+                <p>
+                  {statusExplanation(item.status)}
+                  {item.reviewed_at ? ` Reviewed ${formatDateTime(item.reviewed_at)}.` : ""}
+                </p>
+                {pending && (
+                  <button type="button" className="mi-button"
+                    disabled={busyId !== null || outcomeUncertainId !== null}
+                    onClick={() => setConfirmingId(item.id)}>
+                    <X size={16} /> Withdraw Inquiry
+                  </button>
+                )}
+              </div>
+              {pending && confirmingId === item.id && (
+                <dialog className="mi-confirm" ref={dialog} aria-label="Confirm withdrawal"
+                  onCancel={event => busyId !== null ? event.preventDefault() : setConfirmingId(null)}>
+                  <strong>Withdraw Inquiry #{item.id}?</strong>
                   <p>
-                    {statusExplanation(item.status)}
-                    {item.reviewed_at ? ` Reviewed ${formatDateTime(item.reviewed_at)}.` : ""}
+                    This will change the inquiry to withdrawn. The property owner will
+                    no longer be able to accept or reject this request.
                   </p>
-                  <div className="mi-card-actions">
+                  <div className="mi-confirm-actions">
                     <button type="button" className="mi-button"
-                      aria-expanded={openThreadId === item.id}
-                      aria-controls={`mi-thread-${item.id}`}
-                      onClick={() => setOpenThreadId((current) => current === item.id ? null : item.id)}>
-                      <MessagesSquare size={16} />
-                      {openThreadId === item.id ? "Hide Conversation" : "View Conversation"}
+                      disabled={busyId !== null} onClick={() => setConfirmingId(null)}>Cancel</button>
+                    <button type="button" className="mi-button danger"
+                      disabled={busyId !== null || outcomeUncertainId !== null}
+                      onClick={() => withdrawInquiry(item.id)}>
+                      {busyId === item.id ? "Withdrawing..." : "Confirm Withdrawal"}
                     </button>
-                    {pending && (
-                      <button type="button" className="mi-button"
-                        disabled={busyId !== null || outcomeUncertainId !== null}
-                        onClick={() => setConfirmingId(item.id)}>
-                        <X size={16} /> Withdraw Inquiry
-                      </button>
-                    )}
                   </div>
-                </div>
-
-                {pending && confirmingId === item.id && (
-                  <div className="mi-confirm" role="group" aria-label={`Confirm withdrawal of inquiry ${item.id}`}>
-                    <strong>Withdraw Inquiry #{item.id}?</strong>
-                    <p>
-                      This will change the inquiry to withdrawn. The property owner will
-                      no longer be able to accept or reject this request.
-                    </p>
-                    <div className="mi-confirm-actions">
-                      <button type="button" className="mi-button"
-                        disabled={busyId !== null} onClick={() => setConfirmingId(null)}>Cancel</button>
-                      <button type="button" className="mi-button primary"
-                        disabled={busyId !== null || outcomeUncertainId !== null}
-                        onClick={() => withdrawInquiry(item.id)}>
-                        {busyId === item.id ? "Withdrawing..." : "Confirm Withdrawal"}
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {openThreadId === item.id && (
-                  <InquiryConversation key={`${item.id}-${refreshKey}`} inquiryId={item.id} />
-                )}
-              </article>
-            );
-          })}
+                </dialog>
+              )}
+              <InquiryConversation key={refreshKey} inquiryId={item.id} />
+            </article>
+          )}
         </div>
       )}
-
-      <p className="mi-note">
-        Rental inquiries are messages of interest, not room reservations or payments.
-        Room assignment and rent tracking will be added in later functionality files.
-      </p>
+      <p className="mi-note">Sending an inquiry or receiving approval does not reserve a room or create a payment.</p>
     </section>
   );
 }

@@ -11,9 +11,10 @@
  * File 47 will connect this page to RoleHome.jsx.
  */
 
+import "../../styles/components/rent-records.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowLeft, Banknote, Building2, CalendarDays, CheckCircle2,
+  ArrowLeft, Banknote, Building2, CheckCircle2,
   ChevronDown, ChevronUp, CircleAlert, ClipboardList, Clock3,
   CreditCard, History, Plus, Receipt, RefreshCw, Search, ShieldCheck,
   Wallet,
@@ -33,68 +34,6 @@ const METHOD_LABELS = {
   e_wallet: "E-wallet",
   other: "Other",
 };
-
-const styles = `
-.rr-page{color:var(--text);width:100%;min-width:0;font-family:inherit}
-.rr-page *{box-sizing:border-box}
-.rr-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin:0 0 22px}
-.rr-header h1{margin:0 0 8px;font-size:clamp(25px,3vw,32px);font-weight:850}
-.rr-muted,.rr-header p{font-size:13px;line-height:1.65;color:var(--muted);margin:0}
-.rr-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
-.rr-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:41px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:13px;font-weight:750;cursor:pointer}
-.rr-btn.primary{background:var(--primary);color:var(--background);border-color:var(--primary)}
-.rr-btn:hover:not(:disabled){filter:brightness(.97)}.rr-btn:disabled{opacity:.5;cursor:not-allowed}
-.rr-page button:focus-visible,.rr-page input:focus-visible,.rr-page select:focus-visible,.rr-page textarea:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
-.rr-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:19px}
-.rr-stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:17px;min-width:0}
-.rr-stat-heading{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
-.rr-stat-heading svg{color:var(--primary)}
-.rr-stat strong{display:block;margin-top:11px;font-size:clamp(18px,2.2vw,25px);font-weight:850;overflow-wrap:anywhere}
-.rr-panel{border:1px solid var(--border);border-radius:15px;background:var(--card);padding:21px;margin-bottom:18px;min-width:0}
-.rr-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:17px}
-.rr-panel-head h2{font-size:18px;margin:0;display:flex;align-items:center;gap:9px}
-.rr-panel-head h2 svg{color:var(--primary)}
-.rr-panel-head p{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
-.rr-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-.rr-field{display:grid;gap:7px;min-width:0}
-.rr-field.wide{grid-column:1/-1}
-.rr-field label{font-size:12px;font-weight:750}
-.rr-field input,.rr-field select,.rr-search input,.rr-filter{width:100%;min-width:0;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--background);color:var(--text);font:inherit;font-size:13px}
-.rr-field small{font-size:11px;line-height:1.5;color:var(--muted)}
-.rr-field input:disabled,.rr-field select:disabled{opacity:.58}
-.rr-form-end{grid-column:1/-1;display:flex;gap:13px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-top:15px;border-top:1px solid var(--border)}
-.rr-note{padding:13px 14px;border:1px solid var(--border);border-radius:11px;background:var(--soft);font-size:12px;line-height:1.65;color:var(--muted)}
-.rr-note svg{vertical-align:middle;margin-right:7px;color:var(--primary)}
-.rr-notice{display:flex;align-items:flex-start;gap:9px;padding:13px 15px;margin:0 0 17px;border:1px solid var(--border);border-radius:11px;background:var(--soft);font-size:13px;line-height:1.6}
-.rr-notice svg{flex-shrink:0;margin-top:2px;color:var(--primary)}
-.rr-notice.error{border-style:dashed}
-.rr-state{padding:33px 24px;min-height:165px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;text-align:center;border:1px dashed var(--border);border-radius:12px}
-.rr-state svg{color:var(--primary)}.rr-state h3{font-size:16px;margin:0}
-.rr-state p{margin:0;max-width:560px;color:var(--muted);font-size:12px;line-height:1.7}
-.rr-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:15px}
-.rr-search{display:flex;align-items:center;gap:8px;padding:0 12px;flex:1;min-width:210px;background:var(--background);color:var(--muted);border:1px solid var(--border);border-radius:10px}
-.rr-search input{padding:12px 0;border:0;outline:0;background:transparent}
-.rr-filter{width:auto;max-width:100%}
-.rr-list{display:grid;gap:12px}
-.rr-entry{padding:17px;background:var(--background);border:1px solid var(--border);border-radius:12px;min-width:0}
-.rr-entry-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:13px}
-.rr-entry h3{font-size:16px;margin:0 0 6px;overflow-wrap:anywhere}
-.rr-entry-sub{color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
-.rr-pill{display:inline-flex;gap:6px;align-items:center;background:var(--soft);color:var(--primary);padding:7px 10px;border-radius:8px;font-size:11px;font-weight:850;white-space:nowrap}
-.rr-pill.overdue{color:#b45309}.rr-pill.paid{color:var(--primary)}.rr-pill.pending{color:var(--muted)}
-.rr-values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border-top:1px solid var(--border);padding-top:13px}
-.rr-value-label{color:var(--muted);font-size:11px;margin-bottom:5px}
-.rr-value-amount{font-size:13px;font-weight:780;overflow-wrap:anywhere}
-.rr-entry-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px}
-.rr-history{margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
-.rr-history-list{display:grid;gap:8px;margin-top:10px}
-.rr-history-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 12px;border:1px solid var(--border);border-radius:9px}
-.rr-history-row strong{font-size:13px}.rr-history-row p{margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
-.rr-confirm{grid-column:1/-1;padding:15px;border:1px solid var(--border);background:var(--soft);border-radius:11px}
-.rr-confirm strong{font-size:13px}.rr-confirm p{font-size:12px;line-height:1.65;color:var(--muted);margin:8px 0 12px}
-@media(max-width:1080px){.rr-summary,.rr-values{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:650px){.rr-summary,.rr-values,.rr-form{grid-template-columns:1fr}.rr-panel{padding:16px}.rr-toolbar{flex-direction:column;align-items:stretch}.rr-search,.rr-filter{width:100%}.rr-header{flex-direction:column}.rr-form-end{align-items:stretch}}
-`;
 
 async function requestJSON(path, options = {}) {
   const response = await fetch(`${API_BASE}${path}`, {
@@ -199,6 +138,7 @@ export default function RentRecords({ account, onBack }) {
   const [historyState, setHistoryState] = useState({ loading: false, rows: [], error: "" });
   const [historyRevision, setHistoryRevision] = useState(0);
 
+  const paymentPanel = useRef(null);
   const activeTenancies = useMemo(
     () => tenancies.filter((item) => item.status === "active"),
     [tenancies]
@@ -435,12 +375,12 @@ export default function RentRecords({ account, onBack }) {
     }
   }
 
-  if (!isOwner) return <section className="rr-page"><style>{styles}</style>
+  if (!isOwner) return <section className="rr-page">
     <Empty icon={ShieldCheck} heading="Property owner access required" detail="Rent Records is available only to property owner accounts." />
   </section>;
 
   return <section className="rr-page">
-    <style>{styles}</style>
+
     <header className="rr-header">
       <div><h1>Rent Records</h1><p>Create monthly rent charges and record payments received from tenants.</p></div>
       <div className="rr-actions">
@@ -481,9 +421,12 @@ export default function RentRecords({ account, onBack }) {
           </div>)}
         </section>
 
-        <section className="rr-panel" aria-labelledby="rr-create-title">
-          <div className="rr-panel-head"><div><h2 id="rr-create-title"><Plus size={20}/> Create Monthly Charge</h2>
-            <p>Select an active tenancy and the rent month. Dormora bills the agreed monthly amount without automatic prorating.</p></div></div>
+        <details className="rr-panel rr-task">
+          <summary>
+            <Plus size={19}/> Create Monthly Charge
+            <span>{activeTenancies.length} active {activeTenancies.length === 1 ? "tenancy" : "tenancies"}</span><ChevronDown size={17}/>
+          </summary>
+          <p className="rr-muted">Select an active tenancy and the rent month. Dormora bills the agreed monthly amount without automatic prorating.</p>
           {!activeTenancies.length ? <Empty icon={Building2} heading="No active tenancies" detail="Assign a renter in Tenant Management before generating rent charges." />
             : <form className="rr-form" onSubmit={createCharge}>
               <div className="rr-field"><label htmlFor="rr-tenancy">Active tenancy *</label>
@@ -515,11 +458,14 @@ export default function RentRecords({ account, onBack }) {
                 </button>
               </div>
             </form>}
-        </section>
+        </details>
 
-        <section className="rr-panel" aria-labelledby="rr-payment-title">
-          <div className="rr-panel-head"><div><h2 id="rr-payment-title"><Banknote size={20}/> Record Received Payment</h2>
-            <p>Record a payment only after confirming the tenant has actually paid. Partial payments are supported.</p></div></div>
+        <details className="rr-panel rr-task" ref={paymentPanel}>
+          <summary>
+            <Banknote size={19}/> Record Received Payment
+            <span>{outstanding.length ? `${outstanding.length} open charge${outstanding.length === 1 ? "" : "s"}` : "No balance due"}</span><ChevronDown size={17}/>
+          </summary>
+          <p className="rr-muted">Record a payment only after confirming the tenant has actually paid. Partial payments are supported.</p>
           {!outstanding.length ? <Empty icon={Receipt} heading="No outstanding rent charges" detail="Create a charge first, or all existing rent charges are already fully paid." />
             : <form className="rr-form" onSubmit={recordPayment}>
               <div className="rr-field wide"><label htmlFor="rr-charge">Unpaid rent charge *</label>
@@ -556,8 +502,8 @@ export default function RentRecords({ account, onBack }) {
                   onChange={(event) => {setNote(event.target.value);setConfirmPayment(false);}}/>
               </div>
               {confirmPayment && selectedCharge && <div className="rr-confirm" role="status">
-                <strong>Confirm payment record</strong>
-                <p>Confirm that {peso(amount)} was actually received for charge #{selectedCharge.charge_id} ({displayMonth(selectedCharge.billing_month)}) via {METHOD_LABELS[method]}. This creates an append-only payment record and cannot be deleted through this page.</p>
+                <strong>Confirm payment for {selectedCharge.renter_username || `Renter #${selectedCharge.renter_user_id}`} &middot; {selectedCharge.room_label}</strong>
+              <p className="rr-muted">Confirm that {peso(amount)} was actually received for charge #{selectedCharge.charge_id} ({displayMonth(selectedCharge.billing_month)}) via {METHOD_LABELS[method]}. This creates an append-only payment record and cannot be deleted through this page.</p>
                 <div className="rr-actions">
                   <button className="rr-btn" type="button" onClick={() => setConfirmPayment(false)} disabled={savingPayment}>Cancel</button>
                   <button className="rr-btn primary" type="submit" disabled={savingPayment || uncertain}><CheckCircle2 size={16}/>{savingPayment ? "Saving..." : "Confirm Payment Received"}</button>
@@ -570,11 +516,13 @@ export default function RentRecords({ account, onBack }) {
                 </button>
               </div>}
             </form>}
-        </section>
+        </details>
 
         <section className="rr-panel" aria-labelledby="rr-ledger-title">
           <div className="rr-panel-head"><div><h2 id="rr-ledger-title"><History size={20}/> Monthly Rent Ledger</h2>
-            <p>Pending, partially paid, paid and overdue statuses are calculated using current Philippine time.</p></div></div>
+            <p>Pending, partially paid, paid and overdue statuses are calculated using Philippine time.</p></div>
+            <span className="rr-muted" role="status">{visibleRecords.length} of {records.length} shown</span>
+          </div>
           <div className="rr-toolbar">
             <label className="rr-search"><Search size={17}/><input type="search" value={search}
               onChange={(event) => setSearch(event.target.value)} aria-label="Search rent records"
@@ -586,10 +534,13 @@ export default function RentRecords({ account, onBack }) {
             </select>
           </div>
           {visibleRecords.length === 0 ? <Empty icon={ClipboardList} heading="No rent records found"
-            detail={records.length === 0 ? "Create your first monthly charge using an active tenancy above." : "No charges match your current search and status filter."} />
+            detail={records.length === 0 ? "Create your first monthly charge using an active tenancy above." : "No charges match your current search and status filter."}>
+              {(search || statusFilter !== "all") && <button type="button" className="rr-btn"
+                onClick={() => { setSearch(""); setStatusFilter("all"); }}>Clear filters</button>}
+            </Empty>
             : <div className="rr-list">{visibleRecords.map((item) => {
               const expanded = openedHistory === item.charge_id;
-              return <article className="rr-entry" key={item.charge_id}>
+              return <article className="rr-entry" data-rent-status={item.payment_status} key={item.charge_id}>
                 <div className="rr-entry-top">
                   <div><h3>{item.property_name || `Property #${item.property_id}`} · {item.room_label}</h3>
                     <div className="rr-entry-sub">{item.renter_username || `Renter #${item.renter_user_id}`} · {displayMonth(item.billing_month)} · Charge #{item.charge_id}</div></div>
@@ -605,13 +556,15 @@ export default function RentRecords({ account, onBack }) {
                     <div className="rr-value-amount">{value}</div></div>)}
                 </div>
                 <div className="rr-entry-actions">
-                  <button type="button" className="rr-btn" onClick={() => setOpenedHistory(expanded ? null : item.charge_id)}>
+                  <button type="button" className="rr-btn" aria-expanded={expanded} onClick={() => setOpenedHistory(expanded ? null : item.charge_id)}>
                     {expanded ? <ChevronUp size={16}/> : <ChevronDown size={16}/>} {expanded ? "Hide" : "View"} Payment History
                   </button>
                   {(toCents(item.balance_due) ?? 0) > 0 && <button className="rr-btn" type="button"
                     disabled={savingCharge || savingPayment || uncertain} onClick={() => {
                       setChargeId(String(item.charge_id));setAmount("");setConfirmPayment(false);
-                      setNotice({error:false,text:`Selected charge #${item.charge_id}. Use the Record Received Payment form above to record a confirmed payment.`});
+                      paymentPanel.current.open = true;
+                      paymentPanel.current.scrollIntoView({ block: "start" });
+                      paymentPanel.current.querySelector("#rr-amount")?.focus({ preventScroll: true });
                     }}><Wallet size={16}/> Record Payment</button>}
                 </div>
                 {expanded && <div className="rr-history">
@@ -629,7 +582,7 @@ export default function RentRecords({ account, onBack }) {
               </article>;
             })}</div>}
           <p className="rr-note" style={{marginTop:16}}><ShieldCheck size={16}/>
-            Manual records only. The owner must verify payment outside Dormora before recording it. This page cannot edit or delete saved payment rows. The API currently returns up to 300 recent rent charges.
+            Manual records only. The owner must verify payment outside Dormora before recording it. This page cannot edit or delete saved payment rows. The ledger shows up to 300 recent charges.
           </p>
         </section>
       </>}

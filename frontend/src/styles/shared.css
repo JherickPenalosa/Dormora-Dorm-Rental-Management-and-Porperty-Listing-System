@@ -22,19 +22,10 @@ button { font: inherit; }
   outline-offset: 3px;
 }
 
-/* 3. Site-wide content container and system title */
+/* 3. Site-wide content container */
 .page-container {
   width: min(1200px, calc(100% - 48px));
   margin: auto;
-}
-
-.system-title-bar {
-  padding: 6px 12px;
-  background: var(--soft);
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 600;
-  text-align: center;
 }
 
 /* 4. Shared header shell and Dormora branding */
@@ -124,7 +115,6 @@ button { font: inherit; }
 }
 
 @media (max-width: 520px) {
-  .system-title-bar { font-size: 9px; }
   .brand { font-size: 21px; }
   .login-footer-content {
     justify-content: center;

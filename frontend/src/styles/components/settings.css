@@ -1,0 +1,106 @@
+.dormora.ds-screen {
+  --background: #f5f8f7;
+  --muted: #526961;
+  --danger: #af3030;
+  --gap: clamp(16px,2vw,24px);
+  min-height: 100dvh;
+  background: var(--background);
+  color: var(--text);
+  font: 14px/1.55 "Plus Jakarta Sans Variable","Segoe UI",sans-serif;
+  overflow-wrap: anywhere;
+
+  &.dark-mode {
+    --background: #0f1515;
+    --text: #f2f7f5;
+    --muted: #b6c7c2;
+    --card: #192121;
+    --soft: #203631;
+    --border: #32403f;
+    --primary: #58dbb8;
+    --danger: #ffaaa4;
+  }
+  h1,h2,p { margin: 0; }
+  h1 { font-size: clamp(28px,3vw,36px); letter-spacing: -.045em; line-height: 1.25; }
+  h2 { font-size: 18px; letter-spacing: -.025em; }
+  svg { flex-shrink: 0; }
+  button { cursor: pointer; }
+  button:disabled { opacity: .6; cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+  .ds-topbar,.ds-brand,.ds-button,.ds-heading,.ds-badge,.ds-section-head,.ds-identity,
+  .ds-row,.ds-actions,.ds-feedback,.ds-choice-label {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .ds-topbar,.ds-heading,.ds-row { justify-content: space-between; flex-wrap: wrap; }
+  .ds-topbar {
+    padding: 14px max(16px,calc((100% - 1100px)/2));
+    background: var(--card); border-bottom: 1px solid var(--border);
+  }
+  .ds-brand { font-size: 22px; font-weight: 800; letter-spacing: -.045em; }
+  .ds-brand svg,.ds-section-icon,.ds-badge { color: var(--primary); }
+  .ds-wrap { width: min(1100px,100% - 32px); margin-inline: auto; padding-block: clamp(22px,3vw,40px); }
+  .ds-heading { margin-bottom: var(--gap); }
+  .ds-subtitle { margin-top: 6px; color: var(--muted); }
+  .ds-badge { font-size: 13px; font-weight: 700; padding: 8px 13px; border-radius: 24px; background: var(--soft); gap: 6px; }
+  .ds-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.42fr); gap: 18px; align-content: start; }
+  .ds-card { padding: var(--gap); background: var(--card); border: 1px solid var(--border); border-radius: 18px; }
+  .ds-preferences { display: grid; align-content: start; gap: 18px; grid-template-columns: minmax(0,1fr); }
+  .ds-section-head { gap: 13px; margin-bottom: 18px; }
+  .ds-section-icon,.ds-avatar { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; background: var(--soft); }
+  .ds-section-head p,.ds-row-sub,.ds-help,.ds-foot,small { color: var(--muted); font-size: 13px; }
+  .ds-identity { gap: 14px; padding: 16px; border-radius: 14px; background: linear-gradient(115deg,var(--soft),var(--background)); }
+  .ds-identity strong { font-size: 17px; }
+  small { display: block; }
+  .ds-avatar { width: 52px; height: 52px; color: var(--background); background: var(--primary); border-radius: 50%; font-weight: 800; font-size: 22px; }
+  .ds-row { margin-top: 18px; gap: 13px; }
+  .ds-row>div:first-child { flex: 1 1 180px; }
+  .ds-row-title { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+  .ds-help { margin-top: 12px; font-size: 12px; }
+  .ds-button,.ds-theme-choice {
+    color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 11px;
+    padding: 10px 14px; min-height: 43px; justify-content: center; font: inherit; font-weight: 700; font-size: 13px;
+  }
+  .ds-button:enabled:hover,.ds-theme-choice:enabled:hover { border-color: var(--primary); background: var(--soft); }
+  .ds-button[aria-pressed=true],.ds-theme-choice[aria-pressed=true] { color: var(--primary); border-color: currentColor; background: var(--soft); }
+  .ds-theme-choices,.ds-session { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+  .ds-theme-choice { padding: 8px; }
+  .ds-choice-label { padding: 9px 4px 2px; gap: 6px; }
+  .ds-choice-label svg:last-child:not(:first-child) { margin-left: auto; }
+  .ds-preview {
+    --paper: white; --ink: #deebe6; --accent: #13846c;
+    height: 76px; display: grid; gap: 6px; padding: 8px; grid-template-columns: 25% 1fr 1fr;
+    background: #f2f7f5; border: 1px solid var(--ink); border-radius: 7px;
+  }
+  .ds-preview.night { --paper: #21342f; --ink: #3a514a; --accent: #52d9b6; background: #101c19; }
+  .ds-preview span { background: var(--paper); border-radius: 4px; position: relative; }
+  .ds-preview span:first-child { grid-row: span 2; background: repeating-linear-gradient(var(--ink) 0 4px,transparent 4px 10px); border-top: 6px solid var(--accent); }
+  .ds-preview span:nth-child(2) { grid-column: span 2; background: var(--accent); }
+  .ds-preview::after { content: ""; background: var(--paper); border-radius: 4px; }
+  .ds-detail { padding: 16px; border-radius: 12px; background: var(--background); border: 1px solid var(--border); }
+  .ds-detail strong { display: block; margin-top: 3px; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .ds-security .ds-row { padding-top: 21px; margin-top: 21px; border-top: 1px solid var(--border); }
+  .ds-security .ds-session + .ds-row { display: grid; justify-content: stretch; }
+  .ds-actions { flex-wrap: wrap; }
+  .ds-actions button { flex: 1 1 155px; }
+  .ds-actions button:last-child { color: var(--background); background: var(--primary); border-color: transparent; }
+  .ds-button.danger,.ds-feedback.error { color: var(--danger); }
+  .ds-button.danger:hover { border-color: var(--danger); background: transparent; }
+  .ds-feedback { color: var(--primary); padding: 12px; margin-top: 15px; background: var(--soft); border-radius: 10px; }
+  #dormora-account-password-panel form { margin-top: 14px; }
+  #dormora-account-password-panel input { font-size: 16px; }
+  .ds-foot { text-align: center; margin-top: 24px; }
+}
+@media (max-width: 900px) {
+  .dormora.ds-screen .ds-grid { grid-template-columns: minmax(0,1fr); }
+  .dormora.ds-screen .ds-wrap { max-width: 660px; }
+}
+@media (max-width: 520px) {
+  .dormora.ds-screen .ds-row { align-items: stretch; flex-direction: column; }
+  .dormora.ds-screen .ds-row>div:first-child { flex: auto; }
+  .dormora.ds-screen .ds-detail { padding: 10px; }
+  .dormora.ds-screen .ds-detail strong { font-size: 18px; }
+  .dormora.ds-screen .ds-theme-choices { gap: 8px; }
+  .dormora.ds-screen .ds-brand { font-size: 19px; gap: 6px; }
+}
+@media print {
+  .dormora.ds-screen .ds-topbar,.ds-screen button { display: none !important; }
+}

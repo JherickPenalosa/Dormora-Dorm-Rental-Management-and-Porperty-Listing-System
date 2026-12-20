@@ -7,25 +7,30 @@
  * browser/account, not persisted in PostgreSQL or delivered as push alerts.
  * Preserves File 54 dashboard statistics, all role pages, theme and logout.
  */
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import {
+  PanelLeftClose, PanelLeftOpen, CircleCheck, MessageSquare,
   Bell, Building2, CalendarDays, ChevronRight, CreditCard, DoorOpen,
   History, House, Inbox, LogOut, Menu, Moon, Search, Settings, Sun, Users,
   Wallet, X, RefreshCw, AlertCircle, ShieldCheck,
 } from "lucide-react";
+import "../../styles/components/workspace.css";
+import "../../styles/components/owner-dashboard.css";
+import dormIllustration from "../../assets/renter-home.png";
 import MyProperties from "../owner/MyProperties";
 import OwnerInquiries from "../owner/OwnerInquiries";
 import TenantManagement from "../owner/TenantManagement";
 import RentRecords from "../owner/RentRecords";
 import DormDiscovery from "../renter/DormDiscovery";
 import MyInquiries from "../renter/MyInquiries";
+import { ordinal } from "../../utils/rentalDay";
 import MyRental from "../renter/MyRental";
 import RentPayments from "../renter/RentPayments";
 import PaymentHistory from "../renter/PaymentHistory";
 
 const PAGES = {
   renter: [
-    ["home", "Home", House],
+    ["home", "Dashboard", House],
     ["discover", "Discover Dorms", Search],
     ["my-inquiries", "My Inquiries", Inbox],
     ["my-rental", "My Rental", DoorOpen],
@@ -33,7 +38,7 @@ const PAGES = {
     ["payment-history", "Payment History", History],
   ],
   property_owner: [
-    ["home", "Home", House],
+    ["home", "Dashboard", House],
     ["my-properties", "My Properties", Building2],
     ["inquiries", "Rental Inquiries", Inbox],
     ["tenants", "Tenants", Users],
@@ -69,7 +74,7 @@ const HOME = {
       ["Assigned Rooms", Users],
       ["Rent Charges", CreditCard],
     ],
-    panel: "My Properties",
+    panel: "Room allocation",
     empty: "Your property portfolio will appear here after you create a listing.",
     actions: [
       ["my-properties", "Manage Properties", Building2],
@@ -114,14 +119,6 @@ function calendarDate(iso) {
   return new Intl.DateTimeFormat("en-PH", {
     month: "short", day: "numeric", year: "numeric",
   }).format(date);
-}
-
-function ordinal(value) {
-  if (!Number.isInteger(value) || value < 1 || value > 31) return "—";
-  const suffix = value % 100 >= 11 && value % 100 <= 13
-    ? "th"
-    : ({ 1: "st", 2: "nd", 3: "rd" }[value % 10] || "th");
-  return `${value}${suffix}`;
 }
 
 function paymentStatus(value) {
@@ -360,63 +357,75 @@ async function loadNotificationFeed(role, signal) {
   return { items: notices.slice(0, MAX_DISPLAY_NOTICES), warnings };
 }
 
-const styles = `
-.df-home{min-height:100vh;display:flex;background:var(--background);color:var(--text);font-family:Inter,"Segoe UI",sans-serif}
-.df-home *{box-sizing:border-box}.df-home button{font:inherit}
-.df-side{width:245px;flex:0 0 245px;height:100vh;position:sticky;top:0;display:flex;flex-direction:column;background:var(--card);border-right:1px solid var(--border);padding:27px 14px 20px;z-index:5}
-.df-logo{display:flex;gap:12px;align-items:center;font-size:22px;font-weight:850;padding:0 12px 32px}.df-logo svg{color:var(--primary)}
-.df-menu{display:grid;gap:5px}.df-nav{display:flex;align-items:center;gap:13px;width:100%;padding:12px 14px;border:0;border-radius:10px;background:transparent;color:var(--muted);text-align:left;font-weight:600;font-size:13px;cursor:pointer}
-.df-nav.active{background:var(--soft);color:var(--primary);font-weight:800}.df-nav:hover:not(:disabled){background:var(--soft)}.df-nav:disabled:not(.active){opacity:.55;cursor:not-allowed}
-.df-side-bottom{margin-top:auto;border-top:1px solid var(--border);padding-top:12px}
-.df-body{min-width:0;flex:1}.df-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:78px;padding:15px 30px;background:var(--card);border-bottom:1px solid var(--border)}
-.df-top h2{margin:0;font-size:17px}.df-top small,.df-muted{color:var(--muted);font-size:12px}.df-tools{display:flex;align-items:center;gap:12px}
-.df-icon{width:39px;height:39px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);display:grid;place-items:center;cursor:pointer}.df-icon:disabled{opacity:.45;cursor:not-allowed}
-.df-user{display:flex;align-items:center;gap:9px;border-left:1px solid var(--border);padding-left:14px}.df-avatar{display:grid;place-items:center;width:37px;height:37px;border-radius:50%;background:var(--soft);color:var(--primary);font-weight:850}.df-user strong{font-size:12px}
-.df-content{max-width:1300px;margin:auto;padding:28px 30px 45px}.df-hero{border:1px solid var(--border);border-radius:17px;background:linear-gradient(110deg,var(--hero),var(--card));padding:27px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.df-hero h1{font-size:clamp(22px,3vw,31px);margin:0 0 9px}.df-hero p{color:var(--muted);font-size:13px;margin:0;line-height:1.6}
-.df-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid var(--border);padding:12px 15px;border-radius:10px;cursor:pointer;font-weight:750;font-size:13px;background:var(--card);color:var(--text)}
-.df-button.primary{background:var(--primary);color:var(--background);border-color:var(--primary)}.df-button:disabled{opacity:.5;cursor:not-allowed}
-.df-heading{font-size:17px;margin:28px 0 15px}.df-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.df-card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:20px;min-width:0}
-.df-stat-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.df-stat-top svg{color:var(--primary)}.df-value{font-size:21px;font-weight:850;margin:15px 0 0;overflow-wrap:anywhere}
-.df-panels{display:grid;grid-template-columns:1.6fr 1fr;gap:15px;margin-top:15px}.df-card h3{margin:0;font-size:16px}.df-empty{display:grid;place-content:center;text-align:center;min-height:210px;padding:22px;margin-top:16px;background:var(--soft);border:1px dashed var(--border);border-radius:12px;color:var(--muted);font-size:13px;line-height:1.7}
-.df-actions{display:grid;gap:10px;margin-top:21px}.df-actions button{justify-content:space-between;width:100%}.df-footnote{padding-top:17px;margin-top:20px;border-top:1px solid var(--border);line-height:1.6}
-.df-dashboard-actions{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
-.df-inline{display:flex;align-items:center;gap:8px}
-.df-reload{padding:8px 12px;min-height:35px;font-size:12px}
-.df-notice{display:flex;align-items:flex-start;gap:10px;margin:16px 0 0;padding:12px 14px;border:1px solid var(--border);border-radius:11px;background:var(--soft);font-size:12px;line-height:1.6;color:var(--muted)}
-.df-notice svg{flex-shrink:0}
-.df-notice.error{color:var(--text)}
-.df-summary{display:grid;gap:11px;margin-top:18px}
-.df-summary-row{display:flex;align-items:flex-start;justify-content:space-between;gap:13px;border-bottom:1px solid var(--border);padding:0 0 10px;font-size:12px}
-.df-summary-row:last-child{border-bottom:0;padding-bottom:0}
-.df-summary-row span{color:var(--muted)}.df-summary-row strong{text-align:right;max-width:63%;overflow-wrap:anywhere}
-.df-summary-note{margin:16px 0 0;font-size:11px;line-height:1.6;color:var(--muted)}
-.df-mobile-menu,.df-overlay{display:none}.df-home button:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+const noticeIcons = { inquiry: Inbox, message: MessageSquare, rent: CalendarDays, payment: CircleCheck };
 
-/* File 58: Notifications dropdown lives inside the dashboard header. */
-.df-notification-wrap{position:relative;display:flex;align-items:center}
-.df-notification-trigger{position:relative}
-.df-notification-count{position:absolute;right:-6px;top:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#b91c1c;color:white;display:grid;place-items:center;font-size:10px;font-weight:800;pointer-events:none}
-.df-notification-panel{position:absolute;right:0;top:calc(100% + 12px);width:min(385px,calc(100vw - 28px));z-index:40;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:15px;box-shadow:0 12px 30px #0002;overflow:hidden}
-.df-notification-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;border-bottom:1px solid var(--border)}
-.df-notification-head strong{font-size:15px}.df-notification-head small{font-size:11px;color:var(--muted)}
-.df-notification-tools{display:flex;gap:5px}
-.df-notification-mini{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;padding:6px 9px;cursor:pointer;font-size:11px;font-weight:700}
-.df-notification-mini:disabled{opacity:.45;cursor:not-allowed}
-.df-notification-list{max-height:min(55vh,470px);overflow:auto;overscroll-behavior:contain}
-.df-notification-item{border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);display:block;text-align:left;width:100%;padding:13px 16px;cursor:pointer}
-.df-notification-item:hover{background:var(--soft)}.df-notification-item.unread{background:var(--soft)}
-.df-notification-item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:12px;font-weight:800}
-.df-notification-dot{height:8px;width:8px;background:var(--primary);border-radius:50%;flex-shrink:0;margin-top:4px}
-.df-notification-item p{font-size:11px;line-height:1.6;color:var(--muted);margin:5px 0 0}
-.df-notification-empty{padding:25px 17px;font-size:12px;color:var(--muted);line-height:1.7;text-align:center}
-.df-notification-foot{padding:10px 16px;border-top:1px solid var(--border);font-size:10px;line-height:1.5;color:var(--muted)}
-.df-notification-alert{padding:9px 16px;background:var(--soft);font-size:11px;line-height:1.5;color:var(--muted)}
-@media print{.df-notification-wrap{display:none!important}}
-@media(max-width:1100px){.df-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:800px){.df-side{position:fixed;left:0;transform:translateX(-100%);transition:transform .2s}.df-side.open{transform:translateX(0)}.df-overlay.open{display:block;position:fixed;inset:0;z-index:4;border:0;background:#0006}.df-mobile-menu{display:grid}.df-panels{grid-template-columns:1fr}}
-@media(max-width:550px){.df-top{padding:13px 16px}.df-content{padding:18px 16px}.df-hero{align-items:stretch;flex-direction:column}.df-user .df-user-name{display:none}.df-card{padding:15px}.df-stats{gap:9px}}
-`;
+function NoticeIcon({ kind }) {
+  const Icon = noticeIcons[kind] || Bell;
+  return <Icon size={18} aria-hidden="true" data-kind={kind} />;
+}
+
+function OwnerSummary({ summary, onRentRecords }) {
+  const { total_rooms: total, assigned_rooms: assigned, available_rooms: available } = summary;
+  // Only draw proportions when the counts describe the entire inventory.
+  const complete = total > 0 && [total, assigned, available].every(
+    value => Number.isInteger(value) && value >= 0
+  ) && assigned + available === total;
+
+  return (
+    <div className="df-summary">
+      <div className="owner-allocation">
+        <div className="owner-ring" data-complete={complete} style={complete ? { "--assigned": `${assigned / total * 100}%` } : undefined}>
+          <div><strong>{total ?? "?"}</strong>Total rooms</div>
+        </div>
+        <dl>
+          <div><dt>Assigned rooms</dt><dd>{assigned ?? "?"}</dd></div>
+          <div><dt>Available rooms</dt><dd>{available ?? "?"}</dd></div>
+          <div><dt>Active tenants</dt><dd>{summary.active_tenants ?? "?"}</dd></div>
+        </dl>
+      </div>
+      <p className="df-summary-note">
+        {total === 0 ? "Your room breakdown will appear when you add rooms to a listing."
+          : "Assigned rooms include reservations. Active tenants are counted separately."}
+      </p>
+      <div className="owner-rent">
+        <div>Outstanding rent<strong>{peso(summary.outstanding_balance)}</strong></div>
+        <div>Overdue charges<strong className={summary.overdue_charge_count > 0 ? "owner-alert" : ""}>
+          {summary.overdue_charge_count ?? "?"}
+        </strong></div>
+        <button className="df-button" type="button" onClick={onRentRecords}>
+          View Rent Records <ChevronRight size={16} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function RentalSummary({ summary, onView }) {
+  const details = [
+    ["Monthly rent", peso(summary.monthly_rent)],
+    ["Rent due day", summary.rent_due_day ? `${ordinal(summary.rent_due_day)} of each month` : "—"],
+    ["Move-in date", calendarDate(summary.move_in_date)],
+    ["Outstanding balance", peso(summary.outstanding_balance)],
+  ];
+  return (
+    <>
+      <div className="df-property">
+        <Building2 size={26} aria-hidden="true" />
+        <div>
+          <strong>{summary.current_property_name || "—"}</strong>
+          <div className="df-muted">{summary.current_room_label || "Room unavailable"}</div>
+        </div>
+        <span className="df-status" data-status={summary.payment_status}>{paymentStatus(summary.payment_status)}</span>
+      </div>
+      <dl className="df-details">
+        {details.map(([label, value]) => (
+          <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+        ))}
+      </dl>
+      <button className="df-view" type="button" onClick={onView}>View My Rental <ChevronRight size={16} /></button>
+    </>
+  );
+}
 
 export default function RoleHome({
   account,
@@ -426,6 +435,39 @@ export default function RoleHome({
   onLogout,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const menuTrigger = useRef(null);
+  const drawer = useRef(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const mobile = window.matchMedia("(max-width: 980px)");
+    const close = () => setMenuOpen(false);
+    const trigger = menuTrigger.current;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    drawer.current.querySelector(".df-close").focus();
+    mobile.addEventListener("change", close);
+    function handleKey(event) {
+      if (event.key === "Escape") close();
+      if (event.key !== "Tab") return;
+      const buttons = [...drawer.current.querySelectorAll("button:enabled")].filter(button => button.offsetWidth);
+      const first = buttons[0];
+      const last = buttons.at(-1);
+      if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    }
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.body.style.overflow = overflow;
+      mobile.removeEventListener("change", close);
+      document.removeEventListener("keydown", handleKey);
+      trigger?.focus({ preventScroll: true });
+    };
+  }, [menuOpen]);
+
   const [activePage, setActivePage] = useState("home");
   const [summary, setSummary] = useState(null);
   const [loadedFor, setLoadedFor] = useState("");
@@ -505,7 +547,10 @@ export default function RoleHome({
       if (!noticeWrapRef.current?.contains(event.target)) setNoticeOpen(false);
     };
     const onKeyDown = (event) => {
-      if (event.key === "Escape") setNoticeOpen(false);
+      if (event.key === "Escape") {
+        setNoticeOpen(false);
+        noticeWrapRef.current?.querySelector(".df-notification-trigger")?.focus();
+      }
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -595,63 +640,76 @@ export default function RoleHome({
 
 
   return (
-    <div className={`dormora ${darkMode ? "dark-mode" : ""} df-home`}>
-      <style>{styles}</style>
+    <div className={`dormora ${darkMode ? "dark-mode" : ""} df-home`} data-role={role} data-collapsed={collapsed}>
       <button
         type="button"
         className={`df-overlay ${menuOpen ? "open" : ""}`}
-        aria-label="Close navigation"
+        tabIndex={-1} aria-hidden="true"
         onClick={() => setMenuOpen(false)}
       />
-      <aside className={`df-side ${menuOpen ? "open" : ""}`} aria-label="Dashboard navigation">
-        <div className="df-logo"><House size={29} strokeWidth={2.5} /> Dormora</div>
+      <aside ref={drawer} id="workspace-menu" className={`df-side ${menuOpen ? "open" : ""}`} aria-label="Dashboard navigation">
+        <div className="df-logo"><House size={29} strokeWidth={2.5} /><span>Dormora</span>
+          <button className="df-icon df-collapse" type="button" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            onClick={() => setCollapsed(value => !value)}>
+            {collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
+          </button>
+          <button className="df-icon df-close" type="button" aria-label="Close navigation" onClick={() => setMenuOpen(false)}><X size={19} /></button>
+        </div>
+        <div className="df-drawer-profile">
+          <span className="df-avatar">{name[0].toUpperCase()}</span>
+          <div><strong>{name}</strong><div className="df-muted">{info.role}</div></div>
+        </div>
         <nav className="df-menu" aria-label={`${info.role} pages`}>
+          <span className="df-group">Workspace</span>
           {PAGES[role].map(([page, label, Icon]) => (
-            <button
-              key={page}
-              type="button"
-              className={`df-nav ${page === activePage ? "active" : ""}`}
-              aria-current={page === activePage ? "page" : undefined}
-              disabled={!canNavigate(page)}
-              onClick={() => go(page)}
-            >
-              <Icon size={18} /> {label}
-            </button>
+            <Fragment key={page}>
+              {(page === "my-rental" || page === "tenants") && <span className="df-group">Rental management</span>}
+              <button
+                aria-label={label}
+                type="button"
+                className={`df-nav ${page === activePage ? "active" : ""}`}
+                aria-current={page === activePage ? "page" : undefined}
+                disabled={!canNavigate(page)}
+                onClick={() => go(page)}
+              >
+                <Icon size={19} /><span>{label}</span>
+              </button>
+            </Fragment>
           ))}
         </nav>
         <div className="df-side-bottom">
           <button
             type="button"
-            className="df-nav"
+            className="df-nav" aria-label="Settings"
             disabled={typeof onNavigate !== "function"}
             onClick={() => go("settings")}
           >
-            <Settings size={18} /> Settings
+            <Settings size={19} /><span>Settings</span>
           </button>
           <button
             type="button"
-            className="df-nav"
+            className="df-nav" aria-label="Log Out"
             disabled={typeof onLogout !== "function"}
             onClick={onLogout}
           >
-            <LogOut size={18} /> Log Out
+            <LogOut size={19} /><span>Log Out</span>
           </button>
         </div>
       </aside>
 
-      <div className="df-body">
+      <div className="df-body" inert={menuOpen}>
         <header className="df-top">
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <button
               className="df-icon df-mobile-menu"
               type="button"
-              aria-label="Toggle navigation"
+              ref={menuTrigger} aria-controls="workspace-menu" aria-label="Toggle navigation"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((open) => !open)}
             >
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
-            <div><h2>{pageTitle}</h2><small>My Dormora workspace</small></div>
+            <h2>{pageTitle}</h2>
           </div>
           <div className="df-tools">
             <div className="df-notification-wrap" ref={noticeWrapRef}>
@@ -712,6 +770,7 @@ export default function RoleHome({
                         type="button"
                         onClick={() => openNotification(item)}
                       >
+                        <NoticeIcon kind={item.kind} />
                         <span className="df-notification-item-head">
                           <span>{item.title}</span>
                           {!readSet.has(item.id) && <span className="df-notification-dot" aria-label="Unread" />}
@@ -759,26 +818,29 @@ export default function RoleHome({
           ) : role === "renter" && activePage === "my-inquiries" ? (
             <MyInquiries account={account} onBack={() => go("home")} />
           ) : role === "renter" && activePage === "my-rental" ? (
-            <MyRental account={account} onBack={() => go("home")} />
+            <MyRental onNavigate={go} account={account} onBack={() => go("home")} />
           ) : role === "renter" && activePage === "rent-payments" ? (
-            <RentPayments account={account} onBack={() => go("home")} />
+            <RentPayments onHistory={() => go("payment-history")} account={account} onBack={() => go("home")} />
           ) : role === "renter" && activePage === "payment-history" ? (
             <PaymentHistory account={account} onBack={() => go("home")} />
           ) : (
             <>
               <section className="df-hero">
                 <div>
-                  <h1>Welcome home, {name}!</h1>
-                  <p>{info.intro}</p>
+                  <h1>{role === "property_owner" ? "Welcome back" : currentSummary && !currentSummary.tenancy_id ? "Welcome to Dormora" : "Welcome home"}, {name}!</h1>
+                  <p>{role === "renter" && currentSummary?.tenancy_id
+                    ? "Keep track of your rental, payments, and inquiries in one place."
+                    : info.intro}</p>
+                  <button
+                    className="df-button primary"
+                    type="button"
+                    disabled={!canNavigate(info.actions[0][0])}
+                    onClick={() => go(info.actions[0][0])}
+                  >
+                    {info.actions[0][1]} <ChevronRight size={17} />
+                  </button>
                 </div>
-                <button
-                  className="df-button primary"
-                  type="button"
-                  disabled={!canNavigate(info.actions[0][0])}
-                  onClick={() => go(info.actions[0][0])}
-                >
-                  {info.actions[0][1]} <ChevronRight size={17} />
-                </button>
+                <img src={dormIllustration} alt="" />
               </section>
 
               <div className="df-dashboard-actions">
@@ -798,13 +860,17 @@ export default function RoleHome({
                   <span>{summaryError} Existing rental pages remain available. Use Refresh data to retry.</span>
                 </div>
               )}
-              <section className="df-stats" aria-label="Account overview">
+              <section className="df-stats" aria-busy={summaryLoading} aria-label="Account overview">
                 {info.stats.map(([label, Icon], index) => (
                   <div className="df-card" key={label}>
                     <div className="df-stat-top">
                       <span className="df-muted">{label}</span><Icon size={20} />
                     </div>
-                    <p className="df-value" aria-live="polite">{stats[index]}</p>
+                    <p className="df-value" aria-live="polite">
+                      {role === "renter" && index === 3 && currentSummary
+                        ? <span className="df-status" data-status={currentSummary.payment_status}>{stats[index]}</span>
+                        : stats[index]}
+                    </p>
                   </div>
                 ))}
               </section>
@@ -812,9 +878,7 @@ export default function RoleHome({
               <section className="df-panels" aria-label="Home panels">
                 <div className="df-card">
                   <h3>{info.panel}</h3>
-                  <p className="df-muted">
-                    {role === "renter" ? "Your current room and rent details" : "Your rental portfolio at a glance"}
-                  </p>
+                  {role === "renter" && <p className="df-muted">Your current room and rent details</p>}
                   {!currentSummary ? (
                     <div className="df-empty">
                       {summaryLoading ? "Loading your latest records…" : summaryError ? "Summary unavailable. Refresh to try again." : info.empty}
@@ -824,51 +888,30 @@ export default function RoleHome({
                       No active room assigned yet. Browse dorms or review your rental inquiries.
                     </div>
                   ) : role === "renter" ? (
-                    <div className="df-summary">
-                      <div className="df-summary-row"><span>Property</span><strong>{currentSummary.current_property_name || "—"}</strong></div>
-                      <div className="df-summary-row"><span>Assigned room</span><strong>{currentSummary.current_room_label || "—"}</strong></div>
-                      <div className="df-summary-row"><span>Monthly rent</span><strong>{peso(currentSummary.monthly_rent)}</strong></div>
-                      <div className="df-summary-row"><span>Rent due day</span><strong>{currentSummary.rent_due_day ? `${ordinal(currentSummary.rent_due_day)} of each month` : "—"}</strong></div>
-                      <div className="df-summary-row"><span>Move-in date</span><strong>{calendarDate(currentSummary.move_in_date)}</strong></div>
-                      <div className="df-summary-row"><span>Outstanding balance</span><strong>{peso(currentSummary.outstanding_balance)}</strong></div>
-                      <div className="df-summary-row"><span>Payment status</span><strong>{paymentStatus(currentSummary.payment_status)}</strong></div>
-                      <button className="df-button" type="button" onClick={() => go("my-rental")}>View My Rental <ChevronRight size={16} /></button>
-                    </div>
+                    <RentalSummary summary={currentSummary} onView={() => go("my-rental")} />
                   ) : (
-                    <div className="df-summary">
-                      <div className="df-summary-row"><span>Total rooms</span><strong>{currentSummary.total_rooms ?? 0}</strong></div>
-                      <div className="df-summary-row"><span>Assigned rooms</span><strong>{currentSummary.assigned_rooms ?? 0}</strong></div>
-                      <div className="df-summary-row"><span>Active tenants</span><strong>{currentSummary.active_tenants ?? 0}</strong></div>
-                      <div className="df-summary-row"><span>Rent charges</span><strong>{currentSummary.rent_charge_count ?? 0}</strong></div>
-                      <div className="df-summary-row"><span>Outstanding rent</span><strong>{peso(currentSummary.outstanding_balance)}</strong></div>
-                      <div className="df-summary-row"><span>Overdue charges</span><strong>{currentSummary.overdue_charge_count ?? 0}</strong></div>
-                      <p className="df-summary-note">Assigned rooms include reserved allocations and are not a measure of physical occupancy.</p>
-                      <button className="df-button" type="button" onClick={() => go("rent-records")}>View Rent Records <ChevronRight size={16} /></button>
-                    </div>
+                    <OwnerSummary summary={currentSummary} onRentRecords={() => go("rent-records")} />
                   )}
                 </div>
                 <div className="df-card">
                   <h3>Quick Actions</h3>
-                  <p className="df-muted">Go to your main features</p>
+                  {role === "renter" && <p className="df-muted">Go to your main features</p>}
                   <div className="df-actions">
-                    {info.actions.map(([page, label, Icon], index) => (
+                    {info.actions.map(([page, label, Icon]) => (
                       <button
                         key={page}
                         type="button"
-                        className={`df-button ${index === 0 ? "primary" : ""}`}
+                        className="df-button"
                         disabled={!canNavigate(page)}
                         onClick={() => go(page)}
                       >
-                        <span style={{ display: "flex", alignItems: "center", gap: 9 }}>
-                          <Icon size={18} /> {label}
-                        </span>
-                        <ChevronRight size={16} />
+                        <Icon size={22} /> {label}
                       </button>
                     ))}
                   </div>
-                  <p className="df-muted df-footnote">
+                  <p className="df-footnote">
                     <span className="df-inline"><ShieldCheck size={14} /> Your dashboard is read-only and restricted to your account.</span>
-                    {currentSummary ? " Figures refresh when you return Home or press Refresh data." : ""}
+                    {currentSummary ? " Figures refresh when you return to the dashboard or press Refresh data." : ""}
                   </p>
                 </div>
               </section>

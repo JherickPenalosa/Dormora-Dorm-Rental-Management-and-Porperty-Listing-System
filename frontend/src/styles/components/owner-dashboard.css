@@ -1,0 +1,59 @@
+.df-home[data-role="property_owner"] {
+  .df-hero {
+    background: linear-gradient(110deg,var(--banner) 40%,var(--card));
+    border: 1px solid var(--border);
+  }
+  .df-hero img { height: 152px; }
+  .df-stats .df-card:first-child svg { color: var(--blue); }
+  .df-stats .df-card:nth-child(3) svg { color: var(--amber); }
+  .df-stats .df-card:last-child svg { color: #9670da; }
+  .df-summary { container: portfolio / inline-size; font-variant-numeric: tabular-nums; }
+  .owner-allocation { display: flex; gap: clamp(16px,6cqw,48px); align-items: center; }
+  .owner-ring {
+    width: 130px; flex-shrink: 0; aspect-ratio: 1; border-radius: 50%; padding: 12px;
+    background: var(--border);
+    &[data-complete="true"] { background: conic-gradient(var(--amber) var(--assigned),var(--primary) 0); }
+  }
+  .owner-ring div {
+    display: grid; place-content: center; text-align: center; height: 100%;
+    background: var(--card); border-radius: 50%; color: var(--muted); font-size: 12px;
+  }
+  .owner-ring strong { font-size: 25px; color: var(--text); }
+  .owner-allocation dl { flex: 1; margin: 0; }
+  .owner-allocation dl div {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    color: var(--muted); font-size: 14px; padding: 10px 0;
+  }
+  .owner-allocation dt { display: flex; align-items: center; gap: 8px; }
+  .owner-allocation div:not(:last-child)>dt::before {
+    content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); flex-shrink: 0;
+  }
+  .owner-allocation div:first-child>dt::before { background: var(--amber); }
+  .owner-allocation dl div:last-child { border-top: 1px solid var(--border); }
+  .owner-allocation dd { margin: 0; color: var(--text); font-weight: 700; }
+  .df-summary-note { margin: 2px 0 5px; }
+  .owner-rent {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    background: var(--background); padding: 15px; border-radius: 12px; color: var(--muted); font-size: 13px;
+  }
+  .owner-rent div { flex: 1 1 125px; }
+  .owner-rent strong { display: block; color: var(--text); font-size: 18px; margin-top: 4px; }
+  .owner-rent .owner-alert { color: var(--red); }
+  .owner-rent button { flex: 1 1 172px; font-size: 13px; padding-inline: 9px; }
+  .df-actions .df-button:nth-child(1) svg { color: var(--blue); }
+  .df-actions .df-button:nth-child(3) svg { color: var(--amber); }
+  .df-actions .df-button:nth-child(4) svg { color: #9670da; }
+  @container portfolio (width < 390px) {
+    .owner-allocation { flex-direction: column; gap: 4px; }
+    .owner-allocation dl { width: 100%; }
+  }
+  @media (max-width: 550px) {
+    .df-hero img { height: auto; max-height: 78px; }
+    .df-hero p { margin-bottom: 32px; }
+    .df-hero .df-button { width: 66%; }
+  }
+  @media (max-width: 380px) {
+    .df-hero img { display: none; }
+    .df-hero .df-button { width: 100%; max-width: none; }
+  }
+}

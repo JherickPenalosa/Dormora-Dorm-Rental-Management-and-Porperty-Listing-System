@@ -13,59 +13,16 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowLeft, Building2, CalendarDays, CheckCircle2, Clock3,
+  ArrowLeft, ChevronRight, MessagesSquare, Building2, CalendarDays, CheckCircle2, Clock3,
   DoorOpen, History, MapPin, RefreshCw, ShieldCheck, Wallet,
 } from "lucide-react";
 
+import homeArt from "../../assets/renter-home.png";
+import { ordinal } from "../../utils/rentalDay";
+import "../../styles/components/my-rental.css";
+
 const API_BASE = "http://localhost:8000";
 const TENANCIES_API = `${API_BASE}/api/tenancies/mine`;
-
-const styles = `
-.mr-page{width:100%;min-width:0;color:var(--text);font-family:inherit}
-.mr-page *{box-sizing:border-box}
-.mr-head{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:22px}
-.mr-head h1{font-size:clamp(25px,3vw,31px);margin:0 0 8px;font-weight:800}
-.mr-subtitle,.mr-muted{color:var(--muted);font-size:13px;line-height:1.7;margin:0}
-.mr-head-actions{display:flex;gap:9px;flex-wrap:wrap}
-.mr-btn{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;min-height:42px;padding:10px 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
-.mr-btn.primary{background:var(--primary);border-color:var(--primary);color:var(--background)}
-.mr-btn:disabled{opacity:.55;cursor:not-allowed}.mr-btn:hover:not(:disabled){filter:brightness(.97)}
-.mr-page button:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
-.mr-section{margin-bottom:21px}.mr-section-title{font-size:18px;font-weight:800;margin:0 0 13px;display:flex;align-items:center;gap:9px}
-.mr-section-title svg{color:var(--primary)}
-.mr-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;background:linear-gradient(115deg,var(--hero),var(--card));border:1px solid var(--border);border-radius:17px;padding:23px;margin-bottom:18px}
-.mr-hero-left{display:flex;gap:14px;align-items:center;min-width:0}
-.mr-hero-icon{width:52px;height:52px;flex-shrink:0;display:grid;place-items:center;background:var(--card);color:var(--primary);border-radius:14px;border:1px solid var(--border)}
-.mr-hero h2{font-size:clamp(19px,2.4vw,23px);margin:0 0 7px;overflow-wrap:anywhere}
-.mr-location{display:flex;align-items:flex-start;gap:7px;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
-.mr-location svg{flex-shrink:0;margin-top:2px}
-.mr-status{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;background:var(--soft);color:var(--primary);border-radius:10px;font-size:12px;font-weight:800;white-space:nowrap}
-.mr-status.ended{color:var(--muted)}
-.mr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:16px}
-.mr-stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;min-width:0}
-.mr-stat-head{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:12px}
-.mr-stat-head svg{flex-shrink:0;color:var(--primary)}
-.mr-stat-value{font-size:21px;font-weight:850;overflow-wrap:anywhere;margin-top:11px}
-.mr-stat-hint{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
-.mr-card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:21px;margin-bottom:16px}
-.mr-card h3{font-size:17px;margin:0 0 16px}
-.mr-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;row-gap:19px}
-.mr-field-label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
-.mr-field-value{font-size:14px;font-weight:750;overflow-wrap:anywhere}
-.mr-notice{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-radius:12px;background:var(--soft);padding:14px;color:var(--muted);font-size:12px;line-height:1.7}
-.mr-notice svg{flex-shrink:0;color:var(--primary);margin-top:2px}
-.mr-history{display:grid;gap:12px}
-.mr-history-item{border:1px solid var(--border);background:var(--card);border-radius:14px;padding:18px}
-.mr-history-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:13px}
-.mr-history-head h3{margin:0 0 5px;font-size:16px;overflow-wrap:anywhere}
-.mr-history-meta{color:var(--muted);font-size:12px;line-height:1.6}
-.mr-history-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;padding-top:13px;border-top:1px solid var(--border)}
-.mr-state{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;min-height:215px;border:1px dashed var(--border);border-radius:15px;padding:30px 22px;background:var(--card)}
-.mr-state svg{color:var(--primary)}.mr-state h2{font-size:18px;margin:0}
-.mr-state p{margin:0;color:var(--muted);font-size:13px;line-height:1.7;max-width:500px}
-@media(max-width:900px){.mr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.mr-grid,.mr-details,.mr-history-fields{grid-template-columns:1fr}.mr-hero,.mr-card{padding:16px}.mr-head{flex-direction:column}.mr-stat{padding:15px}.mr-hero-icon{width:43px;height:43px}}
-`;
 
 function peso(value) {
   if (value === null || value === undefined || value === "") return "—";
@@ -128,7 +85,37 @@ function Detail({ label, value }) {
   );
 }
 
-export default function MyRental({ account, onBack }) {
+// Compare calendar dates at UTC midnight after determining today's date in Manila.
+function duration(start, today) {
+  if (displayDate(start) === "Not recorded") return "Not recorded";
+  const from = new Date(start.slice(0, 10));
+  const to = new Date(today);
+  const days = (a, b) => (b - a) / 86400000;
+  const unit = (n, label) => `${n} ${label}${n === 1 ? "" : "s"}`;
+  if (from > to) return unit(days(to, from), "day");
+  if (+from === +to) return "Moved in today";
+
+  // Clamp anniversaries to the last day of shorter months.
+  function anniversary(month) {
+    const year = to.getUTCFullYear();
+    const last = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    return new Date(Date.UTC(year, month, Math.min(last, from.getUTCDate())));
+  }
+  let month = to.getUTCMonth();
+  if (anniversary(month) > to) month--;
+  const months = (to.getUTCFullYear() - from.getUTCFullYear()) * 12 + month - from.getUTCMonth();
+  const remainder = days(anniversary(month), to);
+  return [months && unit(months, "month"), remainder && unit(remainder, "day")].filter(Boolean).join(", ");
+}
+
+function RentalImage({ photo }) {
+  const [failed, setFailed] = useState(false);
+  return photo && !failed
+    ? <img className="mr-photo" src={photo} alt="Rental property" onError={() => setFailed(true)} />
+    : <img className="mr-art" src={homeArt} alt="" />;
+}
+
+export default function MyRental({ account, onBack, onNavigate }) {
   const isRenter = account?.role === "renter";
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(isRenter);
@@ -181,33 +168,21 @@ export default function MyRental({ account, onBack }) {
     };
   }, [records]);
 
-  const upcomingMoveIn = Boolean(
-    current?.move_in_date && current.move_in_date > todayInPhilippines()
-  );
+  const today = todayInPhilippines();
+  const upcomingMoveIn = current?.move_in_date?.slice(0, 10) > today;
+  const dueDay = ordinal(Number(current?.rent_due_day));
 
   return (
     <section className="mr-page" aria-label="My Rental">
-      <style>{styles}</style>
       <div className="mr-head">
-        <div>
-          <h1>My Rental</h1>
-          <p className="mr-subtitle">Your assigned room, agreed rental terms, and rental history.</p>
-        </div>
-        <div className="mr-head-actions">
-          {typeof onBack === "function" && (
-            <button className="mr-btn" type="button" onClick={onBack}>
-              <ArrowLeft size={16} /> Home
-            </button>
-          )}
-          {isRenter && (
-            <button className="mr-btn" type="button" disabled={loading}
-              onClick={() => setRevision((value) => value + 1)}>
-              <RefreshCw size={16} /> Refresh
-            </button>
-          )}
-        </div>
+        {onBack && <button className="mr-btn" type="button" onClick={onBack}>
+          <ArrowLeft size={16} /> Dashboard
+        </button>}
+        {isRenter && <button className="mr-btn" type="button" disabled={loading}
+          onClick={() => setRevision(value => value + 1)}>
+          <RefreshCw size={16} /> Refresh
+        </button>}
       </div>
-
       {!isRenter ? (
         <div className="mr-state" role="alert">
           <ShieldCheck size={32} />
@@ -216,7 +191,7 @@ export default function MyRental({ account, onBack }) {
         </div>
       ) : loading ? (
         <div className="mr-state" role="status">
-          <RefreshCw size={32} />
+          <div className="mr-skeleton" />
           <h2>Loading your rental</h2>
           <p>Retrieving your tenancy records from Dormora.</p>
         </div>
@@ -232,106 +207,97 @@ export default function MyRental({ account, onBack }) {
         </div>
       ) : (
         <>
-          <section className="mr-section" aria-labelledby="mr-current-title">
-            <h2 id="mr-current-title" className="mr-section-title">
-              <DoorOpen size={20} /> Current Rental
-            </h2>
-            {!current ? (
-              <div className="mr-state">
-                <Building2 size={32} />
-                <h2>No active rental yet</h2>
-                <p>You do not have a room assigned right now. Once a property owner
-                  formally assigns a room, its details will appear here.</p>
+          {!current ? (
+            <div className="mr-state">
+              <RentalImage />
+              <h1>No active rental yet</h1>
+              <p>Your rental details will appear here once a property owner assigns you a room.</p>
+              <div className="mr-links">
+                <button className="mr-btn primary" onClick={() => onNavigate("discover")}>Discover Dorms</button>
+                <button className="mr-btn" onClick={() => onNavigate("my-inquiries")}>My Inquiries</button>
               </div>
-            ) : (
-              <>
-                <div className="mr-hero">
-                  <div className="mr-hero-left">
-                    <div className="mr-hero-icon"><Building2 size={25} /></div>
-                    <div>
-                      <h2>{current.property_name || `Property #${current.property_id}`}</h2>
-                      <div className="mr-location">
-                        <MapPin size={15} />
-                        <span>{current.property_address || "Address not recorded"}</span>
-                      </div>
-                    </div>
-                  </div>
+            </div>
+          ) : (
+            <>
+              <header className="mr-hero">
+                <div>
                   <Status item={current} future={upcomingMoveIn} />
+                  <h1>{current.property_name || `Property #${current.property_id}`}</h1>
+                  <p><MapPin size={16} />{current.property_address || "Address not recorded"}</p>
+                  <div className="mr-links">
+                    <strong><DoorOpen size={16} />{current.room_label || "Room not recorded"}</strong>
+                    <span>{upcomingMoveIn ? "Move-in" : "Move-in date"} {displayDate(current.move_in_date)}</span>
+                  </div>
                 </div>
+                <RentalImage key={current.cover_photo_url} photo={current.cover_photo_url} />
+              </header>
 
-                <div className="mr-grid">
-                  <div className="mr-stat">
-                    <div className="mr-stat-head"><DoorOpen size={18} /> Assigned Room</div>
-                    <div className="mr-stat-value">{current.room_label || "—"}</div>
-                    <div className="mr-stat-hint">Allocated to your tenancy</div>
+              <div className="mr-stats">
+                {[
+                  [DoorOpen, "Assigned room", current.room_label || "Not recorded"],
+                  [Wallet, "Agreed monthly rent", peso(current.monthly_rent)],
+                  [CalendarDays, "Rent due day", current.rent_due_day ? `${dueDay} of each month` : "Not recorded"],
+                  [Clock3, upcomingMoveIn ? "Until move-in" : "Rental duration", duration(current.move_in_date, today)],
+                ].map(([Icon, label, value]) => (
+                  <div className="mr-stat" key={label}>
+                    <span><Icon size={18} />{label}</span>
+                    <strong>{value}</strong>
                   </div>
-                  <div className="mr-stat">
-                    <div className="mr-stat-head"><Wallet size={18} /> Agreed Monthly Rent</div>
-                    <div className="mr-stat-value">{peso(current.monthly_rent)}</div>
-                    <div className="mr-stat-hint">Agreed amount, not a payment record</div>
-                  </div>
-                  <div className="mr-stat">
-                    <div className="mr-stat-head"><CalendarDays size={18} /> Rent Due Day</div>
-                    <div className="mr-stat-value">
-                      {current.rent_due_day ? `Day ${current.rent_due_day}` : "—"}
-                    </div>
-                    <div className="mr-stat-hint">Day of each month; billing is coming later</div>
-                  </div>
-                </div>
-
-                <div className="mr-card">
-                  <h3>Rental Details</h3>
-                  <div className="mr-details">
-                    <Detail label="Move-in Date" value={displayDate(current.move_in_date)} />
-                    <Detail label="Rental Status" value={upcomingMoveIn ? "Active — move-in scheduled" : "Active"} />
-                    <Detail label="Tenancy Reference" value={`#${current.id}`} />
-                    <Detail label="Accepted Inquiry Reference" value={`#${current.inquiry_id}`} />
-                  </div>
-                </div>
-                <div className="mr-notice">
-                  <ShieldCheck size={18} />
-                  <span>
-                    {upcomingMoveIn
-                      ? "Your tenancy is active in Dormora, and the room is already allocated. Your move-in date is still upcoming. "
-                      : "Your room assignment is recorded as an active tenancy. "}
-                    Monthly billing, payment status, and receipts will appear after the Rent Management feature is connected.
-                    This page does not collect or confirm payments.
-                  </span>
-                </div>
-              </>
-            )}
-          </section>
-
-          <section className="mr-section" aria-labelledby="mr-history-title">
-            <h2 id="mr-history-title" className="mr-section-title">
-              <History size={20} /> Previous Rentals
-            </h2>
-            {history.length === 0 ? (
-              <div className="mr-card">
-                <p className="mr-muted">No previous rentals recorded.</p>
-              </div>
-            ) : (
-              <div className="mr-history">
-                {history.map((item) => (
-                  <article className="mr-history-item" key={item.id}>
-                    <div className="mr-history-head">
-                      <div>
-                        <h3>{item.property_name || `Property #${item.property_id}`}</h3>
-                        <div className="mr-history-meta">
-                          {item.room_label} · Tenancy #{item.id}
-                        </div>
-                      </div>
-                      <Status item={item} />
-                    </div>
-                    <div className="mr-history-fields">
-                      <Detail label="Agreed Monthly Rent" value={peso(item.monthly_rent)} />
-                      <Detail label="Move-in Date" value={displayDate(item.move_in_date)} />
-                      <Detail label="Move-out Date" value={displayDate(item.move_out_date)} />
-                    </div>
-                  </article>
                 ))}
               </div>
-            )}
+
+              <div className="mr-columns">
+                <section className="mr-card">
+                  <h2><Building2 size={20} /> Rental information</h2>
+                  <div className="mr-details">
+                    <Detail label="Move-in date" value={displayDate(current.move_in_date)} />
+                    <Detail label="Rental status" value={upcomingMoveIn ? "Active, move-in scheduled" : "Active"} />
+                    <Detail label="Tenancy reference" value={`#${current.id}`} />
+                    <Detail label="Accepted inquiry reference" value={current.inquiry_id ? `#${current.inquiry_id}` : "Not recorded"} />
+                  </div>
+                </section>
+                <nav className="mr-card" aria-label="Rental shortcuts">
+                  <h2>Quick actions</h2>
+                  {[
+                    ["rent-payments", "View Rent Payments", Wallet],
+                    ["payment-history", "Payment History", History],
+                    ["my-inquiries", "My Inquiries", MessagesSquare],
+                  ].map(([page, label, Icon]) => (
+                    <button type="button" className="mr-btn" key={page} onClick={() => onNavigate(page)}>
+                      <Icon size={18} />{label}<ChevronRight size={16} />
+                    </button>
+                  ))}
+                </nav>
+              </div>
+              <p className="mr-note"><ShieldCheck size={18} />
+                Your monthly rent is the agreed rate. Check Rent Payments for recorded charges and outstanding balances.
+              </p>
+            </>
+          )}
+
+          <section className="mr-card">
+            <h2><History size={20} /> Rental history</h2>
+            <ol className="mr-history">
+              {[...(current ? [current] : []), ...history].map(item => (
+                <li key={item.id}>
+                  <div className="mr-row">
+                    <h3>{item.property_name || `Property #${item.property_id}`}</h3>
+                    <Status item={item} future={item === current && upcomingMoveIn} />
+                  </div>
+                  {item.property_address && <p>{item.property_address}</p>}
+                  <div className="mr-links">
+                    <strong>{item.room_label}</strong>
+                    <span>Tenancy #{item.id}</span>
+                    <span>{peso(item.monthly_rent)} / month</span>
+                    <span>{item === current && upcomingMoveIn ? "Scheduled for " : ""}
+                      {displayDate(item.move_in_date)}
+                      {item !== current ? ` to ${displayDate(item.move_out_date)}` : !upcomingMoveIn && " to present"}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            {!history.length && <p className="mr-empty">No previous rentals yet. Completed stays will appear here.</p>}
           </section>
         </>
       )}

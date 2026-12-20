@@ -3,7 +3,6 @@
   Dormora - File 26
   Reusable navigation bar for the public landing page.
 
-  The system title remains in LandingPage.jsx.
   Theme and mobile-menu state are managed by LandingPage.jsx / App.jsx.
 */
 

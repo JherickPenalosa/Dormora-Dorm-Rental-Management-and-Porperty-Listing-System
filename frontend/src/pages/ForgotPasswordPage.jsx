@@ -44,26 +44,7 @@ const LOCAL_RECOVERY_ENABLED =
   window.location.hostname === "localhost" &&
   window.location.port === "5173";
 
-const STEPS = [
-  { label: "Identify account", hint: "Username and CAPTCHA", icon: UserRound },
-  { label: "Security question", hint: "Use one answer saved at registration", icon: ShieldCheck },
-  { label: "Email verification", hint: "Enter the six-digit code", icon: Mail},
-  { label: "New password", hint: "Complete your secure reset", icon: KeyRound},
-];
-
-const FIELD_STYLE = {
-  width: "100%",
-  minWidth: 0,
-  boxSizing: "border-box",
-  minHeight: 50,
-  padding: "10px 13px",
-  border: "1px solid var(--border)",
-  borderRadius: 10,
-  background: "var(--background)",
-  color: "var(--text)",
-  font: "inherit",
-  fontSize: 13,
-};
+const STEPS = ["Account", "Security", "Email", "Password"];
 
 const SECONDARY_STYLE = {
   display: "inline-flex",
@@ -117,12 +98,17 @@ function retrySeconds(response) {
     ? Math.min(86400, Math.ceil(seconds)) : 60;
 }
 
+function passwordRequirements(value) {
+  return [
+    ["10 to 64 characters", value.length >= 10 && value.length <= 64],
+    ["Uppercase and lowercase letters", /[a-z]/.test(value) && /[A-Z]/.test(value)],
+    ["A number and a symbol", /[0-9]/.test(value) && /[^A-Za-z0-9]/.test(value)],
+    ["No control characters", Boolean(value) && !/[\x00-\x1f\x7f]/.test(value)],
+  ];
+}
+
 function meetsPasswordPolicy(value) {
-  return typeof value === "string" &&
-    value.length >= 10 && value.length <= 64 &&
-    /[a-z]/.test(value) && /[A-Z]/.test(value) &&
-    /[0-9]/.test(value) && /[^A-Za-z0-9]/.test(value) &&
-    !/[\x00-\x1f\x7f]/.test(value);
+  return typeof value === "string" && passwordRequirements(value).every(([, met]) => met);
 }
 
 function passwordStrength(value) {
@@ -260,7 +246,7 @@ function ForgotPasswordPage({ darkMode, onToggleTheme }) {
   useEffect(() => { if (step === 2) otpRef.current?.focus(); }, [step]);
 
   const secondsLeft = Math.max(0, Math.ceil((resendAfter - clock) / 1000));
-  const activeStep = Math.min(step, 3);
+  const StepIcon = [KeyRound, ShieldCheck, Mail, LockKeyhole, CheckCircle2][step];
   const hasValidPassword = meetsPasswordPolicy(nextPassword);
   const themeClass = darkMode ? "dormora dark-mode forgot-page" : "dormora light-mode forgot-page";
   const recoveryReady = LOCAL_RECOVERY_ENABLED && Boolean(SITE_KEY);
@@ -452,7 +438,6 @@ function ForgotPasswordPage({ darkMode, onToggleTheme }) {
 
   return (
     <div className={themeClass}>
-      <div className="system-title-bar">Dormora: A Secure Web-Based Rental Management and Property Listing System</div>
       <header className="site-header">
         <div className="page-container header-content forgot-header-content">
           <Link className="brand" to="/"><House size={29} strokeWidth={2.5} /><span>Dormora</span></Link>
@@ -469,47 +454,37 @@ function ForgotPasswordPage({ darkMode, onToggleTheme }) {
 
       <main className="forgot-main">
         <div className="page-container forgot-layout">
-          <section className="forgot-intro" aria-label="Recovery instructions">
-            <span className="forgot-eyebrow"><ShieldCheck size={17} /> Secureaccount recovery</span>
-            <h1>Recover your <span>Dormora account.</span></h1>
-            <p className="forgot-description">
-              Follow the four security steps to reset your password. Your account is protected
-              by a registered security question, a short-lived email code, and password-history checks.
-            </p>
-            <ol className="forgot-steps">
-              {STEPS.map(({ label, hint, icon: Icon }, index) => (
-                <li className={`forgot-step ${activeStep === index ? "is-current" : ""}`} key={label}
-                  aria-current={activeStep === index && step !== 4 ? "step" :undefined}>
-                  <span className="forgot-step-number">0{index + 1}</span>
-                  <span className="forgot-step-icon"><Icon size={19} /></span>
-                  <span className="forgot-step-copy"><strong>{label}</strong><small>{hint}</small></span>
-                  {step === 4 || index < step ? <CheckCircle2 size={18} color="var(--primary)" /> :
-                    activeStep === index ? <span className="forgot-current-label">CURRENT</span> : null}
+          <aside className="forgot-intro">
+            <h2>Let's get you back to Dormora.</h2>
+            <p>Recover access to your account in four steps.</p>
+          </aside>
+          <section className="forgot-card" aria-label="Password recovery form">
+            <div className="forgot-progress" aria-live="polite">
+              <strong>Account recovery</strong>
+              <span>{step === 4 ? "Complete" : `Step ${step + 1} of 4`}</span>
+            </div>
+            <ol className="forgot-steps" aria-label="Recovery progress">
+              {STEPS.map((label, index) => (
+                <li key={label} className={index <= step ? "reached" : ""}
+                  aria-current={step === index ? "step" : undefined}>
+                  {index < step && <CheckCircle2 size={14} aria-label="Completed" />}
+                  {label}
                 </li>
               ))}
             </ol>
-            <div className="forgot-info-note">
-              <ShieldCheck size={19} />
-              <span>For privacy, Dormora never reveals whether a username exists during account identification.
-                Password changes require a verified, single-use backend authorization.</span>
+            <div className="forgot-title">
+              <StepIcon size={26} aria-hidden="true" />
+              <h1>{["Forgot your password?", "Verify your identity", "Check your email", "Set a new password", "Password updated"][step]}</h1>
             </div>
-          </section>
-
-          <section className="forgot-card" aria-label="Password recovery form">
-            <div className="forgot-card-icon">
-              {step === 4 ? <CheckCircle2 size={25} /> : step === 2 ? <Mail size={24} /> : <KeyRound size={24} />}
-            </div>
-            <div className="forgot-card-step">{step === 4 ? "RECOVERY COMPLETE" : `STEP ${step + 1} OF 4`}</div>
-            <h2>{["Forgot your password?", "Choose your security question", "Verify your email code", "Set a new password", "Password updated"][step]}</h2>
             <p className="forgot-card-subtitle">{[
               "Enter your registered username and complete the CAPTCHA to begin.",
               "Select a question you answered during registration, then enter and confirm your answer.",
               "Check your registered email for the latest six-digit code. Codes expire after five minutes.",
               "Your verified reset permission is temporary and can be used only once.",
-              "Your password change has been confirmed by Dormora. Sign in tocontinue.",
+              "Sign in with your new password to return to Dormora.",
             ][step]}</p>
 
-            {!LOCAL_RECOVERY_ENABLED && <p className="forgot-captcha-preview"role="note">
+            {!LOCAL_RECOVERY_ENABLED && <p className="forgot-notice" role="note">
               Local recovery is inactive. Run Vite on http://localhost:5173 with
               VITE_DORMORA_LOCAL_LOGIN=true and start File 129's recovery runner.
             </p>}
@@ -527,9 +502,7 @@ function ForgotPasswordPage({ darkMode, onToggleTheme }) {
                   </div>
                 </div>
                 <div className="forgot-captcha-preview">
-                  <ShieldCheck size={20} aria-hidden="true" />
-                  <div style={{ minWidth: 0, width: "100%" }}>
-                    <strong>CAPTCHA verification</strong>
+                  <div>
                     {LOCAL_RECOVERY_ENABLED && SITE_KEY
                       ? <RecoveryCaptcha siteKey={SITE_KEY} onToken={setCaptchaToken} revision={captchaRevision} />
                       : <p>{!SITE_KEY
@@ -548,7 +521,7 @@ function ForgotPasswordPage({ darkMode, onToggleTheme }) {
               <form className="forgot-form" onSubmit={verifyAnswer}>
                 <div className="forgot-field">
                   <label htmlFor="recovery-question">Choose a question you answered at registration <span className="forgot-required">*</span></label>
-                  <select id="recovery-question" style={FIELD_STYLE} value={questionId}
+                  <select id="recovery-question" value={questionId}
                     onChange={(event) => { setQuestionId(event.target.value);setFeedback(null); }} disabled={busy} required>
                     <option value="" disabled>Select one of your registered questions</option>
                     {questions.map(({ question_id, question_text }) => (
@@ -558,13 +531,13 @@ function ForgotPasswordPage({ darkMode, onToggleTheme }) {
                 </div>
                 <div className="forgot-field">
                   <label htmlFor="recovery-answer">Your Answer <span className="forgot-required">*</span></label>
-                  <input id="recovery-answer" type="password" style={FIELD_STYLE} value={answer}
+                  <input id="recovery-answer" type="password" value={answer}
                     onChange={(event) => { setAnswer(event.target.value); setFeedback(null); }}
                     autoComplete="off" maxLength={100} required disabled={busy} />
                 </div>
                 <div className="forgot-field">
                   <label htmlFor="recovery-answer-confirm">Re-enter Answer <span className="forgot-required">*</span></label>
-                  <input id="recovery-answer-confirm" type="password" style={FIELD_STYLE} value={confirmAnswer}
+                  <input id="recovery-answer-confirm" type="password" value={confirmAnswer}
                     onChange={(event) => { setConfirmAnswer(event.target.value); setFeedback(null); }}
                     autoComplete="off" maxLength={100} required disabled={busy} />
                 </div>
@@ -581,7 +554,7 @@ function ForgotPasswordPage({ darkMode, onToggleTheme }) {
                   <label htmlFor="recovery-otp">Six-digit email OTP <span className="forgot-required">*</span></label>
                   <div className="forgot-input-wrap">
                     <Mail size={19} aria-hidden="true" />
-                    <input ref={otpRef} id="recovery-otp" inputMode="numeric"type="text"
+                    <input ref={otpRef} id="recovery-otp" inputMode="numeric" type="text"
                       autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6}
                       placeholder="000000" value={otp} required disabled={busy}
                       onChange={(event) => { setOtp(event.target.value.replace(/\D/g, "").slice(0, 6)); setFeedback(null); }} />
@@ -599,15 +572,24 @@ function ForgotPasswordPage({ darkMode, onToggleTheme }) {
 
             {step === 3 && (
               <form className="forgot-form" onSubmit={resetPassword}>
-                {passwordField({ label: "Enter Password", value: nextPassword, setter: setNextPassword,
+                {passwordField({ label: "New password", value: nextPassword, setter: setNextPassword,
                   shown: showPassword, toggle: () => setShowPassword((v) => !v), id: "recovery-new-password" })}
-                {passwordField({ label: "Re-enter Password", value: confirmPassword, setter: setConfirmPassword,
+                {passwordField({ label: "Confirm new password", value: confirmPassword, setter: setConfirmPassword,
                   shown: showConfirm, toggle: () => setShowConfirm((v) => !v), id: "recovery-confirm-password" })}
                 <small style={{ color: "var(--muted)" }}>
                   Password strength: <strong>{passwordStrength(nextPassword)}</strong>
-                  {nextPassword && !hasValidPassword ? " · Requires 10–64 characters, uppercase, lowercase, number and symbol." : ""}
                 </small>
-                <small style={{ color: "var(--muted)" }}>Your current and twopreceding passwords cannot be reused.</small>
+                <ul className="forgot-checks" aria-label="Password requirements">
+                  {[...passwordRequirements(nextPassword),
+                    ["Both passwords match", Boolean(nextPassword) && nextPassword === confirmPassword],
+                  ].map(([label, met]) => (
+                    <li key={label} data-met={met}>
+                      {met ? <CheckCircle2 size={16} aria-label="Met" /> : <span aria-label="Pending" />}
+                      {label}
+                    </li>
+                  ))}
+                </ul>
+                <small>Choose a password different from your current one and the previous two.</small>
                 <button className="forgot-submit-button" type="submit"
                   disabled={busy || !hasValidPassword || nextPassword !== confirmPassword}>
                   {busy ? "Updating password…" : "Change password securely"} {!busy && <ArrowRight size={18} />}
@@ -617,15 +599,12 @@ function ForgotPasswordPage({ darkMode, onToggleTheme }) {
 
             {step === 4 && (
               <div className="forgot-form">
-                <p role="status" style={{ color: "var(--primary)", display: "flex", alignItems: "center", gap: 9 }}>
-                  <CheckCircle2 size={20} /> Password reset confirmed.
-                </p>
                 <Link to="/login" className="forgot-submit-button">Go to Login <ArrowRight size={18} /></Link>
               </div>
             )}
 
             {feedback && <p role={feedback.kind === "error" ? "alert" : "status"}
-              style={{ color: feedback.kind === "error" ? "#cc5555" : "var(--primary)", fontSize: 12, lineHeight: 1.6, marginTop: 13 }}>
+              className="forgot-notice" data-kind={feedback.kind}>
               {feedback.text}
             </p>}
             {step !== 0 && step !== 4 && (
@@ -634,11 +613,14 @@ function ForgotPasswordPage({ darkMode, onToggleTheme }) {
                 <ArrowLeft size={15} /> Restart recovery
               </button>
             )}
-            <p className="forgot-preview-message">
-              {recoveryReady
-                ? "Security checks and password changes are validated by FastAPI, not the browser."
-                : "Recovery requires the localhost-only File 129 backend runner."}
-            </p>
+            {step === 0 && (
+              <p className="forgot-info-note">
+                <ShieldCheck size={18} aria-hidden="true" />
+                {recoveryReady
+                  ? "For your privacy, this step does not reveal whether a username exists. Only the server can authorize a password change."
+                  : "Recovery requires the localhost-only File 129 backend runner."}
+              </p>
+            )}
             <div className="forgot-card-footer">
               <Link to="/login"><ArrowLeft size={16} /> Back to Login</Link>
               <Link to="/">Home <ArrowRight size={16} /></Link>
@@ -650,6 +632,7 @@ function ForgotPasswordPage({ darkMode, onToggleTheme }) {
       <footer className="site-footer">
         <div className="page-container login-footer-content">
           <span>© 2026 Dormora. All rights reserved.</span>
+          <Link to="/privacy">Privacy Notice</Link>
           <Link to="/">Back to Home</Link>
         </div>
       </footer>

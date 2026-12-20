@@ -260,9 +260,9 @@ function AdminSecurityEventHistory({ onAccessLost }) {
   ].filter(Boolean);
 
   return (
-    <section aria-labelledby="admin-history-title" style={{ marginTop: 32 }}>
+    <section className="as-audit" aria-labelledby="admin-history-title" style={{ marginTop: 32 }}>
       <h3 id="admin-history-title" style={{ fontSize: 20, margin: "0 0 8px" }}>
-        Filterable security event history
+        Security audit log
       </h3>
       <p style={{ margin: "0 0 15px", color: "var(--muted)", fontSize: 12 }}>
         Latest 50 matching audit events · Default window: rolling 24 hours ·
@@ -366,11 +366,14 @@ function AdminSecurityEventHistory({ onAccessLost }) {
               ) : history.events.map((event, index) => (
                 <tr key={`${event.occurred_at}-${event.event_type}-${index}`}>
                   <td style={td}>{EVENT_LABELS[event.event_type] || event.event_type}</td>
-                  <td style={{ ...td, textTransform: "capitalize" }}>{event.outcome}</td>
+                  <td style={{ ...td, textTransform: "capitalize" }}><span className={`as-tag ${event.outcome}`}>{event.outcome}</span></td>
                   <td style={td}>{event.username || "—"}</td>
                   <td style={td}><code>{event.ip_address || "—"}</code></td>
-                  <td style={{ ...td, maxWidth: 190 }} title={event.user_agent || ""}>
-                    {event.user_agent || "—"}
+                  <td style={{ ...td, maxWidth: 230 }}>
+                    {event.user_agent ? <details>
+                      <summary>Browser details</summary>
+                      <code>{event.user_agent}</code>
+                    </details> : "Unavailable"}
                   </td>
                   <td style={{ ...td, whiteSpace: "nowrap" }}>
                     {displayPhilippineTime(event.occurred_at)}

@@ -2,6 +2,7 @@
  // Dormora - File 10
  // Reusable footer for the public-facing pages.
 
+ import { Link } from "react-router-dom";
  import { House } from "lucide-react";
 
  function Footer() {
@@ -17,8 +18,10 @@
 
          <nav className="footer-links" aria-label="Footer navigation">
            <a href="#home">Home</a>
+           <a href="#featured-rentals">Discover</a>
            <a href="#features">Features</a>
            <a href="#about">About</a>
+           <Link to="/privacy">Privacy Notice</Link>
          </nav>
        </div>
      </footer>

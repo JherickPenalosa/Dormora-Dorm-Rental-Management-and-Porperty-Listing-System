@@ -26,16 +26,15 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
-  CalendarDays,
   CheckCircle2,
   Eye,
   EyeOff,
   House,
   LockKeyhole,
   Moon,
-  ShieldCheck,
+  ArrowLeft,
   Sun,
-  UserRoundPlus,
+  Building2,
 } from "lucide-react";
 import "../App.css";
 
@@ -525,7 +524,31 @@ function validateLocalRegistration(form, role, consent) {
   return errors;
 }
 
+const steps = ["Role", "Profile", "Credentials", "Recovery", "Consent"];
+const lastStep = steps.length - 1;
+
+function fieldStep(form, name) {
+  const field = form.elements.namedItem(name);
+  return Number(field?.closest?.("[data-step]")?.dataset.step ?? lastStep);
+}
+
 function RegisterPage({ darkMode, onToggleTheme }) {
+  const [passwordChecks, setPasswordChecks] = useState([]);
+  function updatePasswordChecks(event) {
+    if (!["username", "password", "confirmPassword"].includes(event.target.name)) return;
+    const fields = event.currentTarget.elements;
+    const password = fields.password.value;
+    const username = fields.username.value;
+    setPasswordChecks([
+      password.length >= 8 && password.length <= 64,
+      localPasswordStrength(password) !== "Weak",
+      Boolean(username && password && !password.toLowerCase().includes(username.toLowerCase())),
+      Boolean(password && password === fields.confirmPassword.value),
+    ]);
+  }
+
+  const [step, setStep] = useState(0);
+  const formRef = useRef(null);
   const [accountType, setAccountType] = useState("renter");
   const [birthdate, setBirthdate] = useState("");
   const [extension, setExtension] = useState("");
@@ -584,6 +607,7 @@ function RegisterPage({ darkMode, onToggleTheme }) {
     setOtpCode("");
     setOtpFeedback(null);
     setOtpStage(true);
+    requestAnimationFrame(() => otpFieldRef.current?.focus());
   }
 
   async function handleOtpVerify(event) {
@@ -686,18 +710,41 @@ function RegisterPage({ darkMode, onToggleTheme }) {
 
   // Local validation remains useful even when the real server isn't opted in.
   // The backend always revalidates; frontend checks are not a security boundary.
+  function goToStep(next, fieldName) {
+    setStep(next);
+    setShowPassword(false);
+    setShowConfirmPassword(false);
+    if (step === lastStep && next !== lastStep) setCaptchaToken("");
+    requestAnimationFrame(() => {
+      const form = formRef.current;
+      const field = fieldName && form?.elements.namedItem(fieldName);
+      const target = field?.focus ? field : form?.querySelector("h1");
+      target?.focus({ preventScroll: true });
+      (form?.querySelector(".register-test-errors") || target)?.scrollIntoView({ block: "start" });
+    });
+  }
+
+  function reportErrors(errors) {
+    setValidationErrors(errors);
+    if (!errors.length) return;
+    const name = errors[0].name;
+    goToStep(fieldStep(formRef.current, name), name);
+  }
+
   async function handlePreviewSubmit(event) {
     event.preventDefault();
     if (submitting || submissionSucceeded || submissionUncertain) return;
     const form = event.currentTarget;
     const errors = validateLocalRegistration(form, accountType, privacyAccepted);
-    setValidationErrors(errors);
-    setSubmitError("");
-    setSubmitHint("");
-    setLocalTestPassed(false);
-    if (errors.length > 0) {
-      const target = form.elements.namedItem(errors[0].name);
-      if (target && typeof target.focus === "function") target.focus();
+    clearFeedback();
+    if (step < lastStep) {
+      const current = errors.filter(({ name }) => fieldStep(form, name) === step);
+      if (current.length) reportErrors(current);
+      else goToStep(step + 1);
+      return;
+    }
+    if (errors.length) {
+      reportErrors(errors);
       return;
     }
     if (!LOCAL_SUBMISSION_OPT_IN) {
@@ -749,14 +796,14 @@ function RegisterPage({ darkMode, onToggleTheme }) {
         showOtpScreen();
       } else if (result.status === 409) {
         const duplicateErrors = duplicateFieldErrors(body);
-        setValidationErrors(duplicateErrors);
+        reportErrors(duplicateErrors);
         setSubmitError(
           duplicateErrors.length > 0
             ? "One or more unique account identifiers are already registered. Check the highlighted fields."
             : "A username, email address, or ID number may already be registered. The server did not identify which field; please check your details."
         );
       } else if (result.status === 422) {
-        setValidationErrors(safeFieldErrors(body));
+        reportErrors(safeFieldErrors(body));
         setSubmitError("FastAPI rejected one or more fields. Correct the highlighted details before trying again.");
       } else if (result.status === 429) {
         setSubmitError("Too many attempts. Follow the server rate limit before trying again.");
@@ -815,7 +862,7 @@ function RegisterPage({ darkMode, onToggleTheme }) {
         .register-test-success { border-color: var(--primary); }
         .register-test-disclaimer { font-size: 12px; margin: 10px 0 0; color: var(--muted); }
         .register-test-key { font-size: 12px; font-weight: 750; color: var(--primary); }
-        .register-captcha-wrap { margin-top: 16px; overflow-x: auto; }
+        .register-captcha-wrap { margin-top: 16px; display: grid; justify-items: center; }
         .register-captcha-panel { min-height: 83px; }
         .register-submit-button:disabled { opacity: .68; cursor: not-allowed; }
         .register-page .dormora-otp-card { border: 1px solid var(--border);
@@ -844,10 +891,6 @@ function RegisterPage({ darkMode, onToggleTheme }) {
         .register-page .dormora-otp-step-note { color: var(--muted); font-size: 12px; line-height: 1.65; margin: 14px 0 0; }
 
       `}</style>
-      <div className="system-title-bar">
-        Dormora: A Secure Web-Based Rental Management and Property Listing System
-      </div>
-
       <header className="site-header">
         <div className="page-container header-content register-header-content">
           <Link className="brand" to="/">
@@ -880,35 +923,14 @@ function RegisterPage({ darkMode, onToggleTheme }) {
 
       <main className="register-main">
         <div className="page-container register-layout">
-          <div className="register-intro">
-            <div className="register-heading">
-              <span className="register-eyebrow">
-                <UserRoundPlus size={17} /> Join Dormora
-              </span>
-              <h1>{otpStage ? "Verify your email" : "Create your account"}</h1>
-              <p>
-                {otpStage
-                  ? "Finish your Dormora registration using the six-digit code sent to your email."
-                  : "Enter your details to register on the local FastAPI development server. Google reCAPTCHA and email verification protect new accounts."}
-              </p>
-            </div>
-
-            <div className="register-security-note" role="note">
-              <ShieldCheck size={21} />
-              <div>
-                <strong>Privacy and security first</strong>
-                <p>
-                  {otpStage
-                    ? "Codes expire after 3 minutes. A resend invalidates the previous code."
-                    : "For localhost tests, the backend validates details, checks reCAPTCHA, creates a pending account, and sends a 3-minute Gmail OTP."}
-                </p>
-              </div>
-            </div>
-          </div>
-
+          <aside className="join-photo">
+            <h2>A better rental experience starts here.</h2>
+            <p>Find your next space or manage your properties with Dormora.</p>
+          </aside>
+          <div className="join-content">
           {!otpStage && (
-          <form className="register-form" onSubmit={handlePreviewSubmit}
-            onChange={clearFeedback} noValidate>
+          <form ref={formRef} className="register-form" onSubmit={handlePreviewSubmit}
+            onInput={updatePasswordChecks} onChange={clearFeedback} noValidate>
             {/* File 133: genuine off-screen text honeypot. Keep its value intact
                 so automated form fillers can be rejected by backend validation. */}
             <div
@@ -932,31 +954,43 @@ function RegisterPage({ darkMode, onToggleTheme }) {
                 tabIndex={-1}
               />
             </div>
-            <p className="register-inline-note" role="status">
-              <strong>{LOCAL_SUBMISSION_OPT_IN ? "Live localhost test mode" : "Local validation mode"}:</strong>{" "}
-              {LOCAL_SUBMISSION_OPT_IN
-                ? "Submitting this form can create persistent PostgreSQL records and send an actual Gmail OTP. Use fictional ID numbers, addresses, and security answers; use an email inbox you control. The Privacy Notice remains a draft."
-                : "No information is sent to FastAPI. To test real registration, opt in through frontend/.env.local, start the File 63 localhost runner, and use fictional details."}
-            </p>
-            {LOCAL_SUBMISSION_OPT_IN && (
-              <p className="register-inline-note">
-                Already received an email code?{" "}
-                <button className="dormora-otp-open" type="button" onClick={showOtpScreen}>
-                  Enter verification code
-                </button>
-                <small style={{ display: "block" }}>
-                  Requires the signed pending-registration cookie from this browser,
-                  which expires after 30 minutes. Do not register again to get a code.
-                </small>
-              </p>
-            )}
+            <header className="join-heading">
+              <h1 tabIndex={-1}>Create your account</h1>
+              <span aria-live="polite">Step {step + 1} of {steps.length}</span>
+            </header>
+            <ol className="join-progress" aria-label="Registration progress">
+              {steps.map((label, index) => (
+                <li key={label} aria-current={step === index ? "step" : undefined}
+                  className={index <= step ? "reached" : ""}>
+                  {index < step && <CheckCircle2 size={14} aria-hidden="true" />}
+                  {label}
+                </li>
+              ))}
+            </ol>
+              {validationErrors.length > 0 && (
+                <div className="register-test-result register-test-errors" role="alert">
+                  <h3>Validation needs attention — {validationErrors.length} field(s)</h3>
+                  <p>Select a field to correct it.</p>
+                  <ul>
+                    {validationErrors.map((error, index) => (
+                      <li key={`${error.name}-${index}`}>
+                        <a onClick={(event) => {
+                          event.preventDefault();
+                          goToStep(fieldStep(formRef.current, error.name), error.name);
+                        }} href={`#${CHECKED_FIELD_ID[error.name] || "register-consent-title"}`}>
+                          {error.message}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             {/* 1. Account role */}
-            <section className="register-section" aria-labelledby="register-role-title">
+            <section data-step="0" hidden={step !== 0} className="register-section" aria-labelledby="register-role-title">
               <div className="register-section-heading">
-                <span className="register-step-number">01</span>
                 <div>
                   <h2 id="register-role-title">Choose your account type</h2>
-                  <p>Select how you'll use Dormora.</p>
+                  <p>Choose how you'll use Dormora. You must be at least 18.</p>
                 </div>
               </div>
 
@@ -970,6 +1004,7 @@ function RegisterPage({ darkMode, onToggleTheme }) {
                     onChange={() => { setAccountType("renter"); clearFeedback(); }}
                   />
                   <span>
+                    <House size={25} aria-hidden="true" />
                     <strong>Renter</strong>
                     <small>Discover rentals and track rent and deposits</small>
                   </span>
@@ -985,6 +1020,7 @@ function RegisterPage({ darkMode, onToggleTheme }) {
                     onChange={() => { setAccountType("owner"); clearFeedback(); }}
                   />
                   <span>
+                    <Building2 size={25} aria-hidden="true" />
                     <strong>Property Owner</strong>
                     <small>Create and manage rental listings after approval</small>
                   </span>
@@ -1000,9 +1036,8 @@ function RegisterPage({ darkMode, onToggleTheme }) {
             </section>
 
             {/* 2. Required identity details from the IT 107 handout */}
-            <section className="register-section" aria-labelledby="register-personal-title">
+            <section data-step="1" hidden={step !== 1} className="register-section" aria-labelledby="register-personal-title">
               <div className="register-section-heading">
-                <span className="register-step-number">02</span>
                 <div>
                   <h2 id="register-personal-title">Personal information</h2>
                   <p>Fields marked <span className="register-required">*</span> are required. Family members may have the same names.</p>
@@ -1074,9 +1109,8 @@ function RegisterPage({ darkMode, onToggleTheme }) {
             </section>
 
             {/* 3. All six mandatory address fields */}
-            <section className="register-section" aria-labelledby="register-address-title">
+            <section data-step="1" hidden={step !== 1} className="register-section" aria-labelledby="register-address-title">
               <div className="register-section-heading">
-                <span className="register-step-number">03</span>
                 <div>
                   <h2 id="register-address-title">Home address</h2>
                   <p>Enter your residential address, not the property's listing address. Household members may share this address.</p>
@@ -1112,15 +1146,14 @@ function RegisterPage({ darkMode, onToggleTheme }) {
             </section>
 
             {/* 4. Four proposed system-specific fields per account role */}
-            <section className="register-section" aria-labelledby="register-rental-title">
+            <section data-step="0" hidden={step !== 0} className="register-section" aria-labelledby="register-rental-title">
               <div className="register-section-heading">
-                <span className="register-step-number">04</span>
                 <div>
                   <h2 id="register-rental-title">
                     {isOwner ? "Property-owner details" : "Rental preferences"}
                   </h2>
                   <p>
-                    Optional profile details for your Dormora account. These are not unique identifiers.
+                    Optional. You can leave these fields blank.
                   </p>
                 </div>
               </div>
@@ -1178,9 +1211,8 @@ function RegisterPage({ darkMode, onToggleTheme }) {
             </section>
 
             {/* 5. Account credentials */}
-            <section className="register-section" aria-labelledby="register-account-title">
+            <section data-step="2" hidden={step !== 2} className="register-section" aria-labelledby="register-account-title">
               <div className="register-section-heading">
-                <span className="register-step-number">05</span>
                 <div>
                   <h2 id="register-account-title">Account credentials</h2>
                   <p>Username, email address, and ID number must each be unique. Your email receives verification codes and security alerts.</p>
@@ -1212,7 +1244,7 @@ function RegisterPage({ darkMode, onToggleTheme }) {
                 <div className="register-field">
                   <label htmlFor="register-password">Password <span className="register-required">*</span></label>
                   <div className="register-password-wrap">
-                    <input id="register-password" name="password" type={showPassword ? "text" : "password"} placeholder="Create a password" minLength={8} maxLength={64} autoComplete="new-password" />
+                    <input id="register-password" aria-describedby="password-guidance" name="password" type={showPassword ? "text" : "password"} placeholder="Create a password" minLength={8} maxLength={64} autoComplete="new-password" />
                     <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"}>
                       {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
@@ -1228,16 +1260,22 @@ function RegisterPage({ darkMode, onToggleTheme }) {
                   </div>
                 </div>
                 <div className="register-field register-full-width">
-                  <small>Password test rule: 8–64 characters, at least three of lowercase,
-                    uppercase, numbers, and symbols; do not include your username.</small>
+                  <ul id="password-guidance" className="join-checks" aria-label="Password requirements">
+                    {["8 to 64 characters", "At least three groups from lowercase, uppercase, numbers, and symbols",
+                      "Does not include your username", "Both passwords match"].map((label, index) => (
+                      <li key={label} data-met={passwordChecks[index] || false}>
+                        <CheckCircle2 size={15} aria-label={passwordChecks[index] ? "Met" : "Pending"} />
+                        {label}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </div>
             </section>
 
             {/* 6. Three user-selected, distinct security questions (Q1-Q8) */}
-            <section className="register-section" aria-labelledby="register-questions-title">
+            <section data-step="3" hidden={step !== 3} className="register-section" aria-labelledby="register-questions-title">
               <div className="register-section-heading">
-                <span className="register-step-number">06</span>
                 <div>
                   <h2 id="register-questions-title">Account recovery questions</h2>
                   <p>Choose three different questions from the official question bank and provide an answer for each.</p>
@@ -1302,9 +1340,8 @@ function RegisterPage({ darkMode, onToggleTheme }) {
             </section>
 
             {/* 7. Consent and future verification */}
-            <section className="register-section" aria-labelledby="register-consent-title">
+            <section data-step="4" hidden={step !== 4} className="register-section" aria-labelledby="register-consent-title">
               <div className="register-section-heading">
-                <span className="register-step-number">07</span>
                 <div>
                   <h2 id="register-consent-title">Privacy and verification</h2>
                   <p>Review the privacy notice before creating a real account.</p>
@@ -1362,7 +1399,7 @@ function RegisterPage({ darkMode, onToggleTheme }) {
                 </div>
               </div>
 
-              {LOCAL_SUBMISSION_OPT_IN && (
+              {step === lastStep && LOCAL_SUBMISSION_OPT_IN && (
                 <div className="register-captcha-wrap">
                   {SITE_KEY ? (
                     <RegistrationCaptcha
@@ -1387,12 +1424,7 @@ function RegisterPage({ darkMode, onToggleTheme }) {
                   )}
                 </div>
               )}
-              <button className="register-submit-button" type="submit"
-                disabled={submitting || submissionSucceeded || submissionUncertain}>
-                {submitting ? "Submitting securely…" : LOCAL_SUBMISSION_OPT_IN
-                  ? "Create Pending Account" : "Test Registration Fields"}
-                {!submitting && <ArrowRight size={18} />}
-              </button>
+            </section>
               {submitError && (
                 <div className="register-test-result register-test-errors" role="alert">
                   <h3>Registration not completed</h3>
@@ -1407,21 +1439,6 @@ function RegisterPage({ darkMode, onToggleTheme }) {
                     signed verification cookie is available to File 65.</p>
                 </div>
               )}
-              {validationErrors.length > 0 && (
-                <div className="register-test-result register-test-errors" role="alert">
-                  <h3>Validation needs attention — {validationErrors.length} field(s)</h3>
-                  <p>Correct these inputs and run the test again:</p>
-                  <ul>
-                    {validationErrors.map((error, index) => (
-                      <li key={`${error.name}-${index}`}>
-                        <a href={`#${CHECKED_FIELD_ID[error.name] || "register-consent-title"}`}>
-                          {error.message}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
               {localTestPassed && (
                 <div className="register-test-result register-test-success" role="status">
                   <h3>Local registration validation passed</h3>
@@ -1430,15 +1447,51 @@ function RegisterPage({ darkMode, onToggleTheme }) {
                   <p><strong>No account was created, no email was sent, and no data was saved.</strong></p>
                 </div>
               )}
-              <p className="register-test-disclaimer">
+              <p hidden={step !== lastStep} className="register-test-disclaimer">
                 {LOCAL_SUBMISSION_OPT_IN
                   ? "Real local test: create an account, then enter the email OTP in the verification step on this same page. No login session is created."
                   : "Local validation only. No backend request, account, or OTP is created unless the localhost testing mode is explicitly enabled."}
               </p>
-              <p className="register-login-prompt">
-                Already have an account? <Link to="/login">Log In</Link>
-              </p>
-            </section>
+            <div className="join-navigation">
+              {step > 0 && (
+                <button type="button" className="join-back"
+                  disabled={submitting || submissionSucceeded || submissionUncertain}
+                  onClick={() => { clearFeedback(); goToStep(step - 1); }}>
+                  <ArrowLeft size={17} /> Back
+                </button>
+              )}
+              <button className="register-submit-button" type="submit"
+                disabled={submitting || submissionSucceeded || submissionUncertain}>
+                {step < lastStep ? "Continue" : submitting ? "Submitting securely..." :
+                  LOCAL_SUBMISSION_OPT_IN ? "Create Pending Account" : "Test Registration Fields"}
+                {!submitting && <ArrowRight size={18} />}
+              </button>
+            </div>
+            {(step === 0 || step === lastStep) && (
+              <div className="join-notices">
+                <p className="register-inline-note" role="status">
+                  <strong>{LOCAL_SUBMISSION_OPT_IN ? "Live localhost test mode" : "Local validation mode"}:</strong>{" "}
+                  {LOCAL_SUBMISSION_OPT_IN
+                    ? "Submitting can save permanent records and send a real email code. Use fictional details and security answers, and an inbox you control. The Privacy Notice is a draft."
+                    : "Use fictional details. This preview checks your entries without saving an account or sending an email."}
+                </p>
+                {LOCAL_SUBMISSION_OPT_IN && !submitting && (
+                  <p className="register-inline-note">
+                    Already received an email code?{" "}
+                    <button className="dormora-otp-open" type="button" onClick={showOtpScreen}>
+                      Enter verification code
+                    </button>
+                    <small style={{ display: "block" }}>
+                      Requires the signed pending-registration cookie from this browser,
+                      which expires after 30 minutes. Do not register again to get a code.
+                    </small>
+                  </p>
+                )}
+              </div>
+            )}
+            <p className="register-login-prompt">
+              Already have an account? <Link to="/login">Log In</Link>
+            </p>
           </form>
           )}
 
@@ -1527,9 +1580,6 @@ function RegisterPage({ darkMode, onToggleTheme }) {
             </section>
           )}
 
-          <div className="register-bottom-hint">
-            <CalendarDays size={17} />
-            <span>All users must be at least 18 years old.</span>
           </div>
         </div>
       </main>

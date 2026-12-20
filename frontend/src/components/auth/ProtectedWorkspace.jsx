@@ -39,8 +39,10 @@ import {
   AlertCircle,
 } from "lucide-react";
 
+import AdminShell from "../admin/AdminShell";
 import AdminSecurityDashboard from "../admin/AdminSecurityDashboard";
 import PasswordChangeForm from "../account/PasswordChangeForm";
+import "../../styles/components/settings.css";
 import RoleHome from "../home/RoleHome";
 
 const API_BASE = "http://localhost:8000";
@@ -83,62 +85,6 @@ function readHideDetailsSetting() {
     return false;
   }
 }
-
-// Scoped to the Settings view: no impact on existing dashboard/print styles.
-const SETTINGS_STYLES = `
-.ds-screen{min-height:100vh;background:var(--background);color:var(--text);font-family:Inter,"Segoe UI",sans-serif}
-.ds-screen *{box-sizing:border-box}
-.ds-screen button{font:inherit}
-.ds-topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:18px max(22px,calc((100vw - 1100px)/2));background:var(--card);border-bottom:1px solid var(--border)}
-.ds-brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:850;letter-spacing:-.4px}
-.ds-brand svg{color:var(--primary)}
-.ds-top-actions{display:flex;gap:9px;align-items:center}
-.ds-wrap{max-width:1050px;margin:0 auto;padding:33px 24px 65px}
-.ds-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px}
-.ds-eyebrow{font-size:12px;color:var(--primary);font-weight:750;margin-bottom:10px;letter-spacing:.3px}
-.ds-heading h1{font-size:clamp(29px,3.8vw,40px);line-height:1.2;letter-spacing:-.9px;margin:0 0 9px;font-weight:850}
-.ds-subtitle{font-size:14px;line-height:1.65;color:var(--muted);margin:0}
-.ds-button{min-height:42px;padding:10px 15px;display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:13px;font-weight:700;cursor:pointer}
-.ds-button:hover:not(:disabled){background:var(--soft)}
-.ds-button:disabled{opacity:.5;cursor:not-allowed}
-.ds-button.primary{background:var(--primary);color:var(--background);border-color:var(--primary)}
-.ds-button.primary:hover:not(:disabled){filter:brightness(.95);background:var(--primary)}
-.ds-button.danger{color:#bd4444}
-.ds-button:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
-.ds-grid{display:grid;gap:17px}
-.ds-card{background:var(--card);border:1px solid var(--border);border-radius:17px;padding:24px;min-width:0}
-.ds-section-head{display:flex;align-items:flex-start;gap:13px;margin-bottom:20px}
-.ds-section-icon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;background:var(--soft);border-radius:12px;color:var(--primary)}
-.ds-section-head h2{margin:0 0 4px;font-size:19px;font-weight:800}
-.ds-section-head p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
-.ds-identity{display:flex;gap:14px;align-items:center;padding:15px;background:var(--soft);border:1px solid var(--border);border-radius:13px;margin-bottom:15px}
-.ds-avatar{flex:0 0 48px;width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:var(--card);color:var(--primary);font-size:22px;font-weight:850}
-.ds-identity strong{display:block;font-size:16px;overflow-wrap:anywhere}
-.ds-identity small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
-.ds-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:14px 0;border-top:1px solid var(--border)}
-.ds-row:first-of-type{border-top:0}
-.ds-row-title{font-size:14px;font-weight:750;margin:0 0 4px}
-.ds-row-sub{font-size:12px;line-height:1.6;color:var(--muted);margin:0}
-.ds-row-value{font-size:13px;font-weight:750;overflow-wrap:anywhere;text-align:right}
-.ds-theme-choices{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.ds-theme-choice{display:inline-flex;align-items:center;gap:8px;justify-content:center;padding:11px 17px;border-radius:10px;background:var(--background);color:var(--text);border:1px solid var(--border);cursor:pointer;font-size:13px;font-weight:750}
-.ds-theme-choice[aria-pressed="true"]{border-color:var(--primary);background:var(--soft);color:var(--primary)}
-.ds-theme-choice:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
-.ds-badge{display:inline-flex;align-items:center;gap:7px;border-radius:99px;padding:7px 11px;font-size:11px;font-weight:750;color:var(--primary);background:var(--soft)}
-.ds-session{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:17px}
-.ds-detail{border:1px solid var(--border);border-radius:12px;padding:15px;background:var(--background)}
-.ds-detail small{color:var(--muted);font-size:12px;display:block;margin-bottom:7px}
-.ds-detail strong{display:block;font-size:15px;overflow-wrap:anywhere}
-.ds-actions{display:flex;gap:10px;flex-wrap:wrap}
-.ds-help{font-size:12px;color:var(--muted);line-height:1.65;margin:12px 0 0}
-.ds-feedback{display:flex;align-items:flex-start;gap:9px;padding:13px 15px;border-radius:11px;border:1px solid var(--border);background:var(--soft);font-size:13px;line-height:1.6}
-.ds-feedback.error{color:#c44b4b}
-.ds-feedback svg{flex:0 0 auto;margin-top:1px}
-.ds-divider{height:1px;background:var(--border);margin:20px 0}
-.ds-foot{text-align:center;margin-top:25px;color:var(--muted);font-size:12px}
-@media(max-width:640px){.ds-topbar{padding:15px 18px}.ds-wrap{padding:26px 15px 45px}.ds-card{padding:18px}.ds-session{grid-template-columns:1fr}.ds-heading{margin-bottom:19px}}
-@media print{.ds-topbar,.ds-screen button{display:none!important}}
-`;
 
 const ACTION_BUTTON_STYLE = {
   padding: "12px 18px",
@@ -262,9 +208,6 @@ const ADMIN_DIRECTORY_STYLES = `
 .ad-button:hover:not(:disabled){background:var(--soft)}
 .ad-button:disabled{opacity:.5;cursor:not-allowed}
 .ad-button:focus-visible,.ad-directory input:focus-visible,.ad-directory select:focus-visible,.ad-admin-tab:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
-.ad-admin-tabs{display:flex;gap:9px;flex-wrap:wrap;margin:24px 0 12px;padding-bottom:15px;border-bottom:1px solid var(--border)}
-.ad-admin-tab{display:inline-flex;align-items:center;gap:9px;padding:11px 16px;border-radius:11px;border:1px solid var(--border);background:var(--background);color:var(--muted);font-size:13px;font-weight:700;cursor:pointer}
-.ad-admin-tab[aria-selected="true"]{background:var(--soft);border-color:var(--primary);color:var(--primary)}
 .ad-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:18px}
 .ad-stat{border:1px solid var(--border);border-radius:13px;background:var(--background);padding:16px;min-width:0}
 .ad-stat-label{font-size:12px;line-height:1.4;color:var(--muted);display:flex;gap:8px;align-items:center}
@@ -297,16 +240,11 @@ const ADMIN_DIRECTORY_STYLES = `
 .ao-head{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:13px;margin-bottom:17px}
 .ao-head h2{font-size:19px;font-weight:850;letter-spacing:-.3px;margin:0 0 4px}
 .ao-head p{color:var(--muted);font-size:12px;line-height:1.65;margin:0}
-.ao-eyebrow{display:flex;align-items:center;gap:7px;color:var(--primary);font-size:11px;font-weight:750;letter-spacing:.4px;margin-bottom:8px}
 .ao-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
 .ao-metric{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:15px;min-width:0}
 .ao-label{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;line-height:1.4}
 .ao-label svg{color:var(--primary);flex:0 0 auto}
 .ao-count{font-size:clamp(20px,2.6vw,28px);font-weight:850;margin-top:10px;line-height:1.25;overflow-wrap:anywhere}
-.ao-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:13px}
-.ao-link{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:12px;display:flex;align-items:center;gap:9px;text-align:left;color:var(--text);font:inherit;font-size:12px;font-weight:750;min-width:0;cursor:pointer}
-.ao-link svg:first-child{color:var(--primary);flex:0 0 auto}.ao-link svg:last-child{margin-left:auto;flex:0 0 auto}
-.ao-link:hover{background:var(--soft)}.ao-link:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
 .ao-alert{font-size:12px;line-height:1.65;margin-top:13px;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--muted)}
 @media(max-width:760px){.ao-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ao-links{grid-template-columns:1fr}}
 @media(max-width:425px){.ao-overview{padding:15px}.ao-metric{padding:11px}}
@@ -417,7 +355,6 @@ function AdminUserDirectory({ onAccessLost }) {
 
   return (
     <div className="ad-directory" role="region" aria-label="Admin user directory">
-      <style>{ADMIN_DIRECTORY_STYLES}</style>
       <div className="ad-head">
         <div>
           <h2>User Directory</h2>
@@ -831,7 +768,7 @@ function AdminPropertyDirectory({ onAccessLost }) {
 
 // FILE 68 — Uses the two already-working Admin-only directory endpoints.
 // If either fails, show an error without hiding or changing Security Monitoring.
-function AdminSystemOverview({ onSelectSection }) {
+function AdminSystemOverview() {
   const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -909,20 +846,10 @@ function AdminSystemOverview({ onSelectSection }) {
     ["Dorm listings", overview?.listings, Building2],
     ["Available rooms", overview?.availableRooms, House],
   ];
-  const shortcuts = [
-    ["Security Monitoring", "security", ShieldCheck],
-    ["Registered Users", "users", Users],
-    ["Dorm Listings", "properties", Building2],
-  ];
-
   return (
     <section className="ao-overview" aria-label="Admin system overview">
       <div className="ao-head">
-        <div>
-          <div className="ao-eyebrow"><ShieldCheck size={15} /> ADMIN OVERVIEW</div>
-          <h2>System at a glance</h2>
-          <p>Live totals from the existing read-only Admin APIs.</p>
-        </div>
+        <h2>Platform overview</h2>
         <button
           type="button"
           className="ad-button"
@@ -940,19 +867,7 @@ function AdminSystemOverview({ onSelectSection }) {
           </div>
         ))}
       </div>
-      {error && <div className="ao-alert" role="alert">{error} The existing Admin sections below are still available.</div>}
-      <div className="ao-links" aria-label="Admin quick navigation">
-        {shortcuts.map(([label, section, Icon]) => (
-          <button
-            type="button"
-            key={section}
-            className="ao-link"
-            onClick={() => onSelectSection(section)}
-          >
-            <Icon size={17} /><span>{label}</span><ChevronRight size={15} />
-          </button>
-        ))}
-      </div>
+      {error && <div className="ao-alert" role="alert">{error} Other admin views remain available from the menu.</div>}
     </section>
   );
 }
@@ -972,7 +887,7 @@ function ProtectedWorkspace({
   const [message, setMessage] = useState(null);
   const [clock, setClock] = useState(Date.now);
   const [hideAccountDetails, setHideAccountDetails] = useState(readHideDetailsSetting);
-  const [adminSection, setAdminSection] = useState("security");
+  const [adminSection, setAdminSection] = useState("dashboard");
 
   const actionInFlight = useRef(false);
   const userRequestedCheck = useRef(false);
@@ -1021,7 +936,7 @@ function ProtectedWorkspace({
           if (result.kind === "ready") {
             setMessage({
               kind: "success",
-              text: "Session checked against PostgreSQL. No renewal was performed.",
+              text: "Session verified. Your deadline is unchanged.",
             });
           } else if (result.kind !== "signed-out") {
             setMessage({
@@ -1163,7 +1078,7 @@ function ProtectedWorkspace({
         setClock(Date.now());
         setMessage({
           kind: "success",
-          text: "Session refreshed and reconfirmed by FastAPI. The nine-minute idle deadline was renewed.",
+          text: "Session refreshed. Your idle timer has restarted.",
         });
       } else if (verified.kind === "unavailable") {
         setMessage({
@@ -1298,7 +1213,6 @@ function ProtectedWorkspace({
 
     return (
       <div className={`${themeClass} ds-screen`}>
-        <style>{SETTINGS_STYLES}</style>
 
         <header className="ds-topbar">
           <div className="ds-brand"><House size={27} /> Dormora</div>
@@ -1308,7 +1222,7 @@ function ProtectedWorkspace({
               type="button"
               onClick={() => navigate(location.pathname)}
             >
-              <ArrowLeft size={16} /> Back to Dashboard
+              <ArrowLeft size={16} /> Dashboard
             </button>
           </div>
         </header>
@@ -1316,102 +1230,93 @@ function ProtectedWorkspace({
         <main className="ds-wrap">
           <div className="ds-heading">
             <div>
-              <div className="ds-eyebrow">DORMORA / PERSONAL SETTINGS</div>
               <h1>Settings</h1>
               <p className="ds-subtitle">
-                Customize your appearance and manage your protected account.
+                Manage your account, appearance, and sign-in security.
               </p>
             </div>
             <span className="ds-badge"><ShieldCheck size={16} /> Verified session</span>
           </div>
 
           <div className="ds-grid">
-            <section className="ds-card" aria-labelledby="ds-account-title">
-              <div className="ds-section-head">
-                <div className="ds-section-icon"><UserRound size={22} /></div>
-                <div>
-                  <h2 id="ds-account-title">Account Information</h2>
-                  <p>Your signed-in account, confirmed by FastAPI.</p>
+            <div className="ds-preferences">
+              <section className="ds-card" aria-labelledby="ds-account-title">
+                <div className="ds-section-head">
+                  <div className="ds-section-icon"><UserRound size={22} /></div>
+                  <div>
+                    <h2 id="ds-account-title">Your account</h2>
+                  </div>
                 </div>
-              </div>
 
-              <div className="ds-identity">
-                <span className="ds-avatar" aria-hidden="true">
-                  {hideAccountDetails ? "•" : account.username.charAt(0).toUpperCase()}
-                </span>
-                <div>
-                  <strong>{hideAccountDetails ? "Hidden on this screen" : account.username}</strong>
-                  <small>{accountLabel} account</small>
+                <div className="ds-identity">
+                  <span className="ds-avatar" aria-hidden="true">
+                    {hideAccountDetails ? "•" : account.username.charAt(0).toUpperCase()}
+                  </span>
+                  <div>
+                    <strong>{hideAccountDetails ? "Hidden on this screen" : account.username}</strong>
+                    <small>{accountLabel} account</small>
+                  </div>
                 </div>
-              </div>
 
-              <div className="ds-row">
-                <div>
-                  <p className="ds-row-title">Hide account details</p>
-                  <p className="ds-row-sub">Masks your username and session times on this Settings screen.</p>
-                </div>
-                <button
-                  type="button"
-                  className="ds-button"
-                  aria-pressed={hideAccountDetails}
-                  onClick={() => setHideAccountDetails((hidden) => !hidden)}
-                >
-                  {hideAccountDetails ? <Eye size={16} /> : <EyeOff size={16} />}
-                  {hideAccountDetails ? "Show details" : "Hide details"}
-                </button>
-              </div>
-              <p className="ds-help">
-                This is an on-screen privacy preference saved in this browser.
-                It does not hide information on other pages or change account permissions.
-              </p>
-            </section>
-
-            <section className="ds-card" aria-labelledby="ds-appearance-title">
-              <div className="ds-section-head">
-                <div className="ds-section-icon"><Palette size={22} /></div>
-                <div>
-                  <h2 id="ds-appearance-title">Appearance</h2>
-                  <p>Choose the theme you prefer for Dormora.</p>
-                </div>
-              </div>
-              <div className="ds-row">
-                <div>
-                  <p className="ds-row-title">Color theme</p>
-                  <p className="ds-row-sub">Changes are applied immediately and saved by Dormora.</p>
-                </div>
-                <div className="ds-theme-choices" aria-label="Appearance theme">
+                <div className="ds-row">
+                  <div>
+                    <p className="ds-row-title">Screen privacy</p>
+                    <p className="ds-row-sub">Hide your username and session times here.</p>
+                  </div>
                   <button
                     type="button"
-                    className="ds-theme-choice"
-                    aria-pressed={!darkMode}
-                    disabled={typeof onToggleTheme !== "function"}
-                    onClick={() => {
-                      if (darkMode) onToggleTheme?.();
-                    }}
+                    className="ds-button"
+                    aria-pressed={hideAccountDetails}
+                    onClick={() => setHideAccountDetails((hidden) => !hidden)}
                   >
-                    <Sun size={17} /> Light
-                  </button>
-                  <button
-                    type="button"
-                    className="ds-theme-choice"
-                    aria-pressed={Boolean(darkMode)}
-                    disabled={typeof onToggleTheme !== "function"}
-                    onClick={() => {
-                      if (!darkMode) onToggleTheme?.();
-                    }}
-                  >
-                    <Moon size={17} /> Dark
+                    {hideAccountDetails ? <Eye size={16} /> : <EyeOff size={16} />}
+                    {hideAccountDetails ? "Show details" : "Hide details"}
                   </button>
                 </div>
-              </div>
-            </section>
+                <p className="ds-help">
+                  This preference is saved in this browser and applies only to Settings.
+                </p>
+              </section>
 
-            <section className="ds-card" aria-labelledby="ds-security-title">
+              <section className="ds-card" aria-labelledby="ds-appearance-title">
+                <div className="ds-section-head">
+                  <div className="ds-section-icon"><Palette size={22} /></div>
+                  <div>
+                    <h2 id="ds-appearance-title">Appearance</h2>
+                    <p>Your theme updates immediately.</p>
+                  </div>
+                </div>
+                <div className="ds-theme-choices" role="group" aria-label="Color theme">
+                  {[[false, "Light", Sun], [true, "Dark", Moon]].map(([dark, label, Icon]) => (
+                    <button
+                      key={label}
+                      type="button"
+                      className="ds-theme-choice"
+                      aria-pressed={Boolean(darkMode) === dark}
+                      disabled={typeof onToggleTheme !== "function"}
+                      onClick={() => {
+                        if (Boolean(darkMode) !== dark) onToggleTheme?.();
+                      }}
+                    >
+                      <span aria-hidden="true" className={dark ? "ds-preview night" : "ds-preview"}>
+                        <span /><span /><span />
+                      </span>
+                      <span className="ds-choice-label">
+                        <Icon size={16} /> {label}
+                        {Boolean(darkMode) === dark && <CheckCircle2 size={17} />}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            </div>
+
+            <section className="ds-card ds-security" aria-labelledby="ds-security-title">
               <div className="ds-section-head">
                 <div className="ds-section-icon"><LockKeyhole size={22} /></div>
                 <div>
-                  <h2 id="ds-security-title">Account &amp; Security</h2>
-                  <p>Review your session and use the existing protected actions.</p>
+                  <h2 id="ds-security-title">Account security</h2>
+                  <p>Review your current session and manage access.</p>
                 </div>
               </div>
 
@@ -1433,7 +1338,7 @@ function ProtectedWorkspace({
               <div className="ds-row">
                 <div>
                   <p className="ds-row-title">Login session</p>
-                  <p className="ds-row-sub">Checking does not renew your session; Refresh session does.</p>
+                  <p className="ds-row-sub">Check your session without extending it, or refresh to renew your idle time.</p>
                 </div>
                 <div className="ds-actions">
                   <button
@@ -1458,7 +1363,7 @@ function ProtectedWorkspace({
               <div className="ds-row">
                 <div>
                   <p className="ds-row-title">Password</p>
-                  <p className="ds-row-sub">Update your password through Dormora's secure form.</p>
+                  <p className="ds-row-sub">Changing your password signs you out on all devices.</p>
                 </div>
                 <button
                   className="ds-button"
@@ -1504,7 +1409,7 @@ function ProtectedWorkspace({
               <div className="ds-row">
                 <div>
                   <p className="ds-row-title">Sign out</p>
-                  <p className="ds-row-sub">End your login session using the CSRF-protected logout endpoint.</p>
+                  <p className="ds-row-sub">End your current session on this device.</p>
                 </div>
                 <button
                   className="ds-button danger"
@@ -1520,14 +1425,10 @@ function ProtectedWorkspace({
                 <p className={`ds-feedback ${message.kind === "error" ? "error" : ""}`}
                   role={message.kind === "error" ? "alert" : "status"}
                 >
-                  {message.kind === "error" ? <ShieldCheck size={17} /> : <CheckCircle2 size={17} />}
+                  {message.kind === "error" ? <AlertCircle size={17} /> : <CheckCircle2 size={17} />}
                   <span>{message.text}</span>
                 </p>
               )}
-              <p className="ds-help">
-                Your session deadline is controlled by FastAPI; appearance and
-                display preferences never extend it or change backend security.
-              </p>
             </section>
           </div>
 
@@ -1539,7 +1440,73 @@ function ProtectedWorkspace({
     );
   }
 
-  // Original authenticated workspace and admin dashboard.
+  const passwordPanel = passwordChangeOpen && (
+    <div id="dormora-account-password-panel">
+      <PasswordChangeForm
+        postWithCsrf={postWithCsrf}
+        busy={busy}
+        actionInFlight={actionInFlight}
+        setBusy={setBusy}
+        onSuccess={() => {
+          setPasswordChangeOpen(false);
+          setState({ kind: "signed-out" });
+          navigate("/login", { replace: true });
+        }}
+        onSessionLost={() => {
+          setPasswordChangeOpen(false);
+          setState({ kind: "signed-out" });
+        }}
+        onUncertain={() => {
+          setPasswordChangeOpen(false);
+          setState({ kind: "unavailable" });
+          setMessage({
+            kind: "error",
+            text: "Password-change result could not be confirmed. Do not resubmit yet; check whether your new password works at sign-in.",
+          });
+        }}
+      />
+    </div>
+  );
+
+  if (ready && account?.role === "admin") {
+    return (
+      <div className={themeClass}>
+        <style>{ADMIN_DIRECTORY_STYLES}</style>
+        <AdminShell
+          account={account} remaining={remaining} busy={busy} message={message}
+          section={adminSection} onSelect={setAdminSection}
+          darkMode={darkMode} onToggleTheme={onToggleTheme}
+          checkSession={checkSession} refreshSession={refreshSession} signOut={signOut}
+          passwordOpen={passwordChangeOpen} onPassword={() => setPasswordChangeOpen(open => !open)}
+        >
+          {passwordPanel}
+          <div hidden={adminSection !== "dashboard"}><AdminSystemOverview /></div>
+          {adminSection === "users" ? (
+            <AdminUserDirectory onAccessLost={onAdminDirectoryAccessLost} />
+          ) : adminSection === "properties" ? (
+            <AdminPropertyDirectory onAccessLost={onAdminDirectoryAccessLost} />
+          ) : (
+            <AdminSecurityDashboard section={adminSection}
+              onAccessLost={(httpStatus) => {
+                setState({
+                  kind:
+                    httpStatus === 401
+                      ? "signed-out"
+                      : "unavailable",
+                });
+                setMessage({
+                  kind: "error",
+                  text: "Administrator access is no longer verified. Protected data has been hidden.",
+                });
+              }}
+            />
+          )}
+        </AdminShell>
+      </div>
+    );
+  }
+
+  // Shared verification and fallback views.
   return (
     <div
       className={themeClass}
@@ -1549,10 +1516,6 @@ function ProtectedWorkspace({
         color: "var(--text)",
       }}
     >
-      <div className="system-title-bar">
-        Dormora: A Secure Web-Based Rental Management and Property Listing System
-      </div>
-
       <header className="site-header">
         <div className="page-container header-content">
           <Link className="brand" to="/">
@@ -1753,66 +1716,7 @@ function ProtectedWorkspace({
                 renews the deadline.
               </p>
 
-              {account.role === "admin" ? (
-                <>
-                  <style>{ADMIN_DIRECTORY_STYLES}</style>
-                  <AdminSystemOverview onSelectSection={setAdminSection} />
-                  <div className="ad-admin-tabs" role="tablist" aria-label="Admin sections">
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={adminSection === "security"}
-                      aria-controls="dormora-admin-section"
-                      className="ad-admin-tab"
-                      onClick={() => setAdminSection("security")}
-                    >
-                      <ShieldCheck size={17} /> Security Monitoring
-                    </button>
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={adminSection === "users"}
-                      aria-controls="dormora-admin-section"
-                      className="ad-admin-tab"
-                      onClick={() => setAdminSection("users")}
-                    >
-                      <Users size={17} /> User Directory
-                    </button>
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={adminSection === "properties"}
-                      aria-controls="dormora-admin-section"
-                      className="ad-admin-tab"
-                      onClick={() => setAdminSection("properties")}
-                    >
-                      <Building2 size={17} /> Dorm Listings
-                    </button>
-                  </div>
-                  <div id="dormora-admin-section" role="tabpanel">
-                    {adminSection === "security" ? (
-                      <AdminSecurityDashboard
-                        onAccessLost={(httpStatus) => {
-                          setState({
-                            kind:
-                              httpStatus === 401
-                                ? "signed-out"
-                                : "unavailable",
-                          });
-                          setMessage({
-                            kind: "error",
-                            text: "Administrator access is no longer verified. Protected data has been hidden.",
-                          });
-                        }}
-                      />
-                    ) : adminSection === "users" ? (
-                      <AdminUserDirectory onAccessLost={onAdminDirectoryAccessLost} />
-                    ) : (
-                      <AdminPropertyDirectory onAccessLost={onAdminDirectoryAccessLost} />
-                    )}
-                  </div>
-                </>
-              ) : !accountView ? (
+              {!accountView ? (
                 <>
                   <div
                     style={{
@@ -1940,33 +1844,7 @@ function ProtectedWorkspace({
                 </button>
               </div>
 
-              {passwordChangeOpen && (
-                <div id="dormora-account-password-panel">
-                  <PasswordChangeForm
-                    postWithCsrf={postWithCsrf}
-                    busy={busy}
-                    actionInFlight={actionInFlight}
-                    setBusy={setBusy}
-                    onSuccess={() => {
-                      setPasswordChangeOpen(false);
-                      setState({ kind: "signed-out" });
-                      navigate("/login", { replace: true });
-                    }}
-                    onSessionLost={() => {
-                      setPasswordChangeOpen(false);
-                      setState({ kind: "signed-out" });
-                    }}
-                    onUncertain={() => {
-                      setPasswordChangeOpen(false);
-                      setState({ kind: "unavailable" });
-                      setMessage({
-                        kind: "error",
-                        text: "Password-change result could not be confirmed. Do not resubmit yet; check whether your new password works at sign-in.",
-                      });
-                    }}
-                  />
-                </div>
-              )}
+              {passwordPanel}
             </>
           )}
 

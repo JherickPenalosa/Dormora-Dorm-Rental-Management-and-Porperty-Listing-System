@@ -1,473 +1,244 @@
+/* Scoped because App.css is loaded on every route. */
+.dormora.landing {
+  --text: #152a25;
+  --primary: #087563;
+  --muted: #50645e;
+  --background: #f8faf9;
+  --hero: #fff6f1;
+  --room: url("../../assets/dormora-hero-background-light.jpg");
+  --owner: #965715;
+  --owner-bg: #fff1db;
+  font-family: "Plus Jakarta Sans Variable", "Segoe UI", sans-serif;
 
-/* =========================================================
-   DORMORA - FILE 37: LANDING PAGE STYLES
-   Destination: frontend/src/styles/pages/landing.css
+  &.dark-mode {
+    --text: #f2f7f5;
+    --primary: #58dbb8;
+    --muted: #b6c7c2;
+    --background: #0f1515;
+    --card: #192121;
+    --soft: #203631;
+    --border: #32403f;
+    --hero: #11211d;
+    --room: url("../../assets/dormora-hero-background-dark.jpg");
+    --owner: #ffcc88;
+    --owner-bg: #392e22;
+  }
 
-   Extracted from the uploaded App.css without redesigning.
-   Import only when switching from App.css to the split stylesheets.
-   Shared theme, header, navbar, and footer rules are in other files.
-   ========================================================= */
+  :is(h1,h2,h3,p) { margin: 0; }
+  section { scroll-margin-top: 84px; }
+  h2 { font-size: clamp(28px, 3vw, 38px); letter-spacing: -.045em; line-height: 1.2; }
+  h3 { font-size: 19px; letter-spacing: -.025em; }
+  p { line-height: 1.65; color: var(--muted); }
+  .brand { letter-spacing: -.055em; }
+  .main-nav { font-size: 14px; }
+  .main-nav a:hover, .main-nav a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 7px;
+    color: var(--primary);
+  }
+  .theme-button, .header-login { border-color: transparent; }
+  .theme-button:hover, .header-login:hover { background: var(--soft); }
+  .header-register:hover, .button-primary:hover { background: #05584a; }
 
-/* 1. Hero section */
-/* User-designed Canva hero images: separate assets for light and dark modes */
-.hero-section {
-  background-color: var(--hero);
-  background-image:
-    url("../../assets/dormora-hero-background-light.jpg");
-  background-size: cover;
-  background-position: center center;
-  background-repeat: no-repeat;
-}
-
-.dormora.dark-mode .hero-section {
-  background-color: var(--hero);
-  background-image:
-    url("../../assets/dormora-hero-background-dark.jpg");
-  background-size: cover;
-  background-position: center center;
-  background-repeat: no-repeat;
-}
-
-.hero-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  align-items: center;
-  gap: clamp(24px, 4vw, 56px);
-  padding-top: 58px;
-  padding-bottom: 70px;
-}
-
-.hero-text {
-  min-width: 0;
-}
-
-.eyebrow {
-  display: inline-block;
-  padding: 7px 13px;
-  border-radius: 30px;
-  background: var(--card);
-  color: var(--primary);
-  font-size: 12px;
-  font-weight: 650;
-}
-
-.hero-text h1 {
-  margin: 17px 0;
-  font-size: clamp(38px, 4vw, 60px);
-  line-height: 1.12;
-  letter-spacing: -1.5px;
-}
-
-.hero-text h1 span {
-  display: block;
-  color: var(--primary);
-}
-
-.hero-text > p {
-  max-width: 480px;
-  color: var(--muted);
-  font-size: 16px;
-}
-
-.hero-buttons,
-.hero-highlights {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.hero-buttons {
-  margin-top: 24px;
-}
-
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  padding: 12px 19px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.button:hover {
-  transform: translateY(-2px);
-}
-
-.button-primary {
-  background: #087260;
-  color: #ffffff !important;
-}
-
-.button-outline {
-  background: var(--card);
-  color: var(--primary) !important;
-  border: 1px solid var(--primary);
-}
-
-.hero-highlights {
-  margin-top: 21px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.hero-highlights span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.hero-highlights svg {
-  color: var(--primary);
-}
-
-/* Temporary laptop image */
-.hero-preview {
-  position: relative;
-  isolation: isolate;
-  min-width: 0;
-  width: 100%;
-  max-width: 620px;
-  margin-inline: auto;
-  padding: 12px 0;
-}
-
-.hero-preview::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 8% 5% 12%;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(29, 139, 107, 0.17),
-    transparent 70%
-  );
-  pointer-events: none;
-}
-
-.hero-laptop-image {
-  display: block;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  filter: drop-shadow(
-    0 18px 18px rgba(12, 67, 51, 0.13)
-  );
-}
-
-.dark-mode .hero-preview::before {
-  background: radial-gradient(
-    circle,
-    rgba(67, 211, 167, 0.13),
-    transparent 70%
-  );
-}
-
-.dark-mode .hero-laptop-image {
-  filter: drop-shadow(
-    0 20px 22px rgba(0, 0, 0, 0.32)
-  );
-}
-
-/* Feature cards */
-.features-section {
-  position: relative;
-  margin-top: -21px;
-}
-
-.feature-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 15px;
-}
-
-.feature-card,
-.rental-card,
-.role-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  box-shadow: var(--shadow);
-}
-
-.feature-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 13px;
-  padding: 18px;
-}
-
-.feature-icon,
-.role-icon {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  background: var(--soft);
-  color: var(--primary);
-}
-
-.feature-card h3,
-.rental-card h3,
-.role-card h3 {
-  margin: 0 0 5px;
-  font-size: 15px;
-}
-
-.feature-card p,
-.role-card p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-/* Rental listings */
-.rentals-section,
-.how-section {
-  padding-top: 45px;
-}
-
-.section-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 18px;
-  margin-bottom: 18px;
-}
-
-.section-heading h2 {
-  margin: 0 0 4px;
-  font-size: 26px;
-  letter-spacing: -0.5px;
-}
-
-.section-heading p,
-.preview-note {
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.rental-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
-}
-
-.rental-card {
-  overflow: hidden;
-}
-
-.rental-card:hover {
-  transform: translateY(-3px);
-}
-
-.rental-image {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 166px;
-  color: #26574d;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.rental-image-one {
-  background: linear-gradient(135deg, #e0efe7, #94bdb0);
-}
-
-.rental-image-two {
-  background: linear-gradient(135deg, #e8e6d7, #a7bfaf);
-}
-
-.rental-image-three {
-  background: linear-gradient(135deg, #dbedf0, #8bbeb4);
-}
-
-.rental-details {
-  padding: 17px;
-}
-
-.rental-type {
-  color: var(--primary);
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.rental-details h3 {
-  margin-top: 7px;
-}
-
-.rental-details p {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin: 8px 0 13px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.rental-details > strong {
-  color: var(--primary);
-  font-size: 19px;
-}
-
-.rental-details > strong small {
-  font-size: 12px;
-  font-weight: 500;
-}
-
-/* Renter and property owner cards */
-.role-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 17px;
-}
-
-.role-card {
-  display: flex;
-  align-items: center;
-  gap: 17px;
-  padding: 23px;
-}
-
-.renter-role {
-  background: var(--soft);
-}
-
-.owner-role .role-icon {
-  color: #a76d1b;
-  background: #fff2de;
-}
-
-/* Call-to-action banner */
-.about-section {
-  padding-top: 35px;
-  padding-bottom: 42px;
-}
-
-.about-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 27px 34px;
-  border-radius: 16px;
-  background: linear-gradient(
-    100deg,
-    #07574c,
-    #0c8772
-  );
-  color: #ffffff;
-}
-
-.about-banner h2 {
-  margin: 0 0 4px;
-  font-size: 23px;
-}
-
-.about-banner p {
-  margin: 0;
-  color: #dbf4ed;
-  font-size: 13px;
-}
-
-.button-white {
-  flex-shrink: 0;
-  background: white;
-  color: #0a6657 !important;
-}
-
-/* Landing-only tablet layout */
-@media (max-width: 1050px) {
+  /* Fade the room behind the copy while keeping the device preview sharp. */
+  .hero-section {
+    background: linear-gradient(90deg, var(--hero) 43%, transparent 69%),
+      var(--room) center / cover no-repeat var(--hero);
+  }
   .hero-layout {
-    gap: 24px;
+    display: grid;
+    grid-template-columns: 46% 52%;
+    gap: 2%;
+    align-items: center;
+    padding-block: clamp(48px, 5vw, 88px) clamp(88px, 8vw, 132px);
   }
-
-  .feature-grid {
-    grid-template-columns: repeat(2, 1fr);
+  .eyebrow { font-size: 13px; font-weight: 650; color: var(--primary); }
+  h1 {
+    font-size: clamp(38px, 5.05vw, 68px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.045em;
+    margin-block: 18px 22px;
   }
-}
-
-/* Landing-only tablet and mobile layout */
-@media (max-width: 780px) {
-  .hero-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-    padding: 40px 0 52px;
+  h1 span { display: block; color: var(--primary); }
+  .hero-text p { max-width: 41ch; font-size: clamp(16px, 1.35vw, 18px); }
+  .hero-laptop-image {
+    display: block;
+    width: 100%;
+    filter: drop-shadow(0 18px 15px #152a2533);
   }
-
-  .hero-text {
-    text-align: center;
+  &.dark-mode .hero-laptop-image { filter: brightness(.86) drop-shadow(0 16px 16px #0005); }
+  .hero-buttons, .hero-highlights, .account-links {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 28px;
   }
-
-  .hero-preview {
-    max-width: 580px;
-    padding-top: 4px;
-  }
-
-  .hero-text > p {
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .hero-buttons,
-  .hero-highlights {
-    justify-content: center;
-  }
-
-  .hero-text h1 {
-    font-size: clamp(36px, 7vw, 48px);
-  }
-
-  .rental-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .role-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Landing-only phone layout */
-@media (max-width: 520px) {
-  .hero-text h1 {
-    font-size: clamp(34px, 10vw, 43px);
-  }
-
-  .hero-preview {
-    padding: 0;
-  }
-
-  .feature-grid,
-  .rental-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .section-heading {
-    flex-direction: column;
-    align-items: flex-start;
+  .button, .hero-highlights span, .back-top, .rental-details p {
+    display: inline-flex;
     gap: 8px;
+    align-items: center;
   }
+  .button {
+    justify-content: center;
+    padding: 14px 20px;
+    border-radius: 11px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .button-primary { background: #087260; color: white; }
+  .button-outline { color: var(--primary); }
+  .button-outline:hover { background: var(--card); }
+  .hero-highlights { font-size: 13px; color: var(--muted); margin-top: 22px; }
+  .hero-highlights svg, .rental-details svg { color: var(--primary); }
 
+  /* One continuous feature strip with dividers. */
+  .feature-grid, .rental-grid, .role-grid { display: grid; gap: 24px; }
+  .feature-grid {
+    position: relative;
+    margin-top: -46px;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding-block: 28px;
+    gap: 0;
+  }
+  .feature-card { padding-inline: clamp(16px, 2vw, 32px); }
+  .feature-card + .feature-card { border-left: 1px solid var(--border); }
+  .feature-icon { color: var(--primary); margin-bottom: 10px; }
+  .feature-card h3 { font-size: 17px; }
+  .feature-card p { margin-top: 6px; font-size: 14px; }
+  .rentals-section, .how-section, .about-section { margin-top: clamp(48px, 6vw, 88px); }
+  .section-heading { margin-bottom: 26px; }
+  .section-heading p { margin-top: 10px; font-size: 15px; }
+  .rental-grid { grid-template-columns: repeat(3, 1fr); }
+  .rental-card, .role-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+  }
+  .rental-image {
+    position: relative;
+    aspect-ratio: 1.65;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    background: var(--soft);
+    color: var(--muted);
+  }
+  .rental-image img { position: absolute; width: 100%; height: 100%; object-fit: cover; inset: 0; }
+  .rental-type {
+    position: absolute;
+    inset: 15px auto auto 15px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #fffffff2;
+    color: #15332b;
+  }
+  .rental-details { padding: 20px 22px; }
+  .rental-details p { margin-top: 6px; font-size: 14px; }
+  .rental-details strong {
+    display: block;
+    border-top: 1px solid var(--border);
+    margin-top: 18px;
+    padding-top: 14px;
+    font-size: 24px;
+    color: var(--primary);
+  }
+  .rental-details small { font-size: 14px; color: var(--muted); font-weight: 500; }
+
+  .role-grid { grid-template-columns: repeat(2, 1fr); }
+  .role-card {
+    display: flex;
+    gap: 20px;
+    padding: clamp(20px, 2.5vw, 36px);
+    --accent: var(--primary);
+    --tint: var(--soft);
+  }
+  .owner-role { --accent: var(--owner); --tint: var(--owner-bg); }
+  .role-icon { align-self: flex-start; padding: 12px; height: fit-content; border-radius: 16px; color: var(--accent); background: var(--tint); }
+  .role-icon svg { display: block; }
+  ol { margin: 18px 0 0; padding-left: 20px; color: var(--muted); font-size: 15px; }
+  li { padding-left: 6px; }
+  li + li { margin-top: 12px; }
+  li::marker { color: var(--accent); font-weight: 750; }
   .about-banner {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 24px;
+    background: #07594d;
+    color: white;
+    padding: clamp(26px, 4vw, 56px);
+    border-radius: 22px;
+  }
+  .about-banner h2 { font-size: clamp(26px, 2.4vw, 34px); }
+  .about-banner p { color: #d8eee7; margin-top: 10px; }
+  .account-links { margin: 0; gap: 24px; font-weight: 650; }
+  .account-links a:focus-visible, .footer-links a:focus-visible { outline-color: white; }
+  .button-white { background: white; color: #07594d; }
+  .button-white:hover { background: #dcf5ec; }
+  .account-links a:last-child:hover, .footer-links a:hover { text-decoration: underline; color: white; }
+  .back-top { display: flex; width: fit-content; margin: 24px 0 24px auto; color: var(--primary); font-size: 14px; font-weight: 700; }
+  .site-footer { background: #102c27; }
+  .footer-content { min-height: 110px; flex-wrap: wrap; padding-block: 24px; }
+  .footer-content p, .footer-links { color: #d1e9e0; font-size: 13px; }
+  .footer-links { justify-content: center; }
+
+  @media (max-width: 1050px) {
+    .hero-buttons, .hero-highlights { gap: 10px; }
+    .button { padding-inline: 14px; font-size: 14px; }
+    .feature-grid { grid-template-columns: repeat(2, 1fr); row-gap: 26px; }
+    .feature-card:nth-child(3) { border: none; }
+    .rental-grid, .role-grid { gap: 16px; }
+    .rental-details { padding: 16px; }
+    .role-card { flex-direction: column; }
+  }
+  @media (max-width: 860px) {
+    .hero-section { background: var(--hero); }
+    .hero-layout { display: block; padding-block: 42px 0; }
+    .hero-text { text-align: center; }
+    h1 { font-size: clamp(34px, 8.6vw, 58px); }
+    .hero-text p { margin: auto; }
+    .hero-buttons, .hero-highlights { justify-content: center; }
+    .hero-preview {
+      margin: 28px auto 0;
+      max-width: 580px;
+      background: var(--room) right center / 245% 100% no-repeat;
+      border-radius: 28px 28px 0 0;
+      padding: 6% 7% 60px;
+    }
+    .rental-grid { grid-template-columns: repeat(2, 1fr); }
+    .rental-card:last-child { grid-column: 1 / -1; width: calc(50% - 8px); justify-self: center; }
+  }
+  @media (max-width: 620px) {
+    .rental-grid, .role-grid, .feature-grid { grid-template-columns: 1fr; }
+    .rental-card:last-child { width: 100%; }
+    .feature-grid { padding: 20px; gap: 18px; }
+    .feature-card { padding: 0; display: flex; gap: 16px; }
+    .feature-card + .feature-card { border: none; padding-top: 18px; border-top: 1px solid var(--border); }
+    .hero-highlights { font-size: 12px; }
+    .hero-buttons { flex-direction: column; gap: 0; }
+    .hero-highlights { margin-top: 8px; }
+    .footer-content { flex-direction: column; }
+  }
+  @media (max-width: 520px) {
+    section { scroll-margin-top: 122px; }
+    .header-actions { justify-content: space-between; }
+    .header-login { margin-left: auto; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-text { animation: dormora-arrive .38s ease-out; }
+    .button:hover { transform: translateY(-2px); }
   }
 }
-
-/* Preserve the white outline button in dark mode */
-.dormora.dark-mode .hero-buttons .button-outline {
-  background: #ffffff;
-  color: #087260 !important;
-  border: 1px solid #087260;
+@keyframes dormora-arrive {
+  from { opacity: 0; transform: translateY(8px); }
 }

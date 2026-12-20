@@ -26,12 +26,10 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
-  CalendarDays,
   CheckCircle2,
   Eye,
   EyeOff,
   House,
-  KeyRound,
   LockKeyhole,
   MailCheck,
   Moon,
@@ -39,7 +37,6 @@ import {
   ShieldCheck,
   Sun,
   UserRound,
-  Wallet,
 } from "lucide-react";
 import "../App.css";
 
@@ -525,34 +522,6 @@ function LoginPage({ darkMode, onToggleTheme }) {
   }
   return (
     <div className={darkMode ? "dormora dark-mode login-page" : "dormora light-mode login-page"}>
-      <style>{`
-        .login-page .dormora-login-status { margin-top: 14px; padding: 12px 14px;
-          border: 1px solid var(--border); border-radius: 12px; background: var(--soft);
-          color: var(--text); font-size: 13px; line-height: 1.65; }
-        .login-page .dormora-login-status[data-type="error"] { border-color: #cd6868; }
-        .login-page .dormora-login-status[data-type="success"] { border-color: var(--primary); }
-        .login-page .dormora-login-captcha { overflow-x: auto; min-height: 78px; margin: 12px 0; }
-        .login-page .dormora-login-captcha small { color: var(--muted); }
-        .login-page .dormora-login-captcha button { border: 0; background: transparent;
-          color: var(--primary); cursor: pointer; font-weight: 700; margin: 6px 0; }
-        .login-page .dormora-otp-input { width: 100%; padding: 12px 14px; margin-top: 8px;
-          background: var(--background); color: var(--text); border: 1px solid var(--border);
-          border-radius: 11px; font-size: 24px; font-weight: 700; text-align:center;
-          letter-spacing: .25em; }
-        .login-page .dormora-otp-input:focus-visible { outline: 3px solid var(--primary); }
-        .login-page .dormora-login-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
-        .login-page .dormora-login-actions button { flex: 1; min-width: 130px;
-          padding: 11px; border-radius: 10px; border: 1px solid var(--border);
-          background: var(--soft); color: var(--text); font-weight: 700; cursor: pointer; }
-        .login-page button:disabled { cursor: not-allowed; opacity: .6; }
-        .login-page .dormora-login-note { color: var(--muted); font-size: 12px; line-height: 1.6; margin-top: 12px; }
-        .login-page .dormora-logged-in { display: flex; flex-direction: column; gap: 12px; }
-        .login-page .dormora-logged-in svg { color: var(--primary); }
-        .login-page .dormora-logged-in h3 { color: var(--text); margin: 0; }
-      `}</style>
-      <div className="system-title-bar">
-        Dormora: A Secure Web-Based Rental Management and Property Listing System
-      </div>
       <header className="site-header">
         <div className="page-container header-content">
           <Link className="brand" to="/">
@@ -568,7 +537,7 @@ function LoginPage({ darkMode, onToggleTheme }) {
               Register
             </Link>
             <button type="button" className="theme-button" onClick={onToggleTheme}
-              aria-label={darkMode ? "Switch to light mode" : "Switch to darkmode"}
+              aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
               title={darkMode ? "Light mode" : "Dark mode"}>
               {darkMode ? <Sun size={19} /> : <Moon size={19} />}
             </button>
@@ -578,23 +547,8 @@ function LoginPage({ darkMode, onToggleTheme }) {
       <main className="login-main">
         <div className="page-container login-layout">
           <section className="login-intro" aria-labelledby="login-intro-heading">
-            <span className="login-eyebrow"><ShieldCheck size={17} /> Your Dormora workspace</span>
-            <h1 id="login-intro-heading">Your rental life,<span> all in one place.</span></h1>
-            <p>Log in securely to return to your rental records, payment history, and property management tools when available.</p>
-            <div className="login-benefits">
-              <div className="login-benefit">
-                <div className="login-benefit-icon"><CalendarDays size={21} /></div>
-                <div><h3>Stay on top of rent</h3><p>Keep due dates and recorded payments organized.</p></div>
-              </div>
-              <div className="login-benefit">
-                <div className="login-benefit-icon"><Wallet size={21} /></div>
-                <div><h3>Review your records</h3><p>Access your personal rental and deposit information.</p></div>
-              </div>
-              <div className="login-benefit">
-                <div className="login-benefit-icon"><KeyRound size={21} /></div>
-                <div><h3>Protected login</h3><p>Password, Google CAPTCHA, emailed OTP, and database-backed sessions.</p></div>
-              </div>
-            </div>
+            <h1 id="login-intro-heading">Your rental life,<br />all in one place.</h1>
+            <p>Stay on top of rent, payments, and property records with Dormora.</p>
           </section>
           <section className="login-card" aria-labelledby="login-form-heading">
             <div className="login-card-icon">
@@ -607,7 +561,7 @@ function LoginPage({ darkMode, onToggleTheme }) {
               {stage === "otp" ? "Enter the six-digit code sent to your email." :
                 stage === "authenticated" ? "Your session is recognized by the Dormora backend." :
                 stage === "confirming" ? "OTP was accepted; the session check still needs to finish." :
-                "Enter your account details to continue."}
+                "Log in to your Dormora account."}
             </p>
             {stage === "password" && (
               <form className="login-form" onSubmit={handlePasswordSubmit}>
@@ -651,16 +605,13 @@ function LoginPage({ darkMode, onToggleTheme }) {
                     </button>
                   )}
                 </div>
-                <div className="dormora-login-note" role="status" aria-live="polite"
-                  style={{ padding: "11px 13px", border: "1px solid var(--border)",
-                    borderRadius: 10, background: "var(--soft)", margin: "10px 0",
-                    lineHeight: 1.6 }}>
+                <div className="login-attempts" role="status" aria-live="polite"
+                  data-state={loginRestricted ? "restricted" : rejectedHere > 0 ? "warning" : "idle"}>
+                  <ShieldCheck size={18} aria-hidden="true" />
                   <strong>Rejected login requests on this page: {rejectedHere}</strong>
-                  <div style={{ fontSize: 12, color: "var(--muted)" }}>
-                    Browser-view count only; not the database account total.
-                  </div>
+                  <span>This count covers this page view only.</span>
                   {loginRestricted && (
-                    <div style={{ marginTop: 7, fontWeight: 700, color: "#b45309" }}>
+                    <div className="login-restriction">
                       Sign-in restricted: {loginWaitSeconds}s remaining.
                       Login and Forgot Password are disabled on this page.
                     </div>
@@ -749,6 +700,7 @@ function LoginPage({ darkMode, onToggleTheme }) {
       <footer className="site-footer">
         <div className="page-container login-footer-content">
           <span>© 2026 Dormora. All rights reserved.</span>
+          <Link to="/privacy">Privacy Notice</Link>
           <Link to="/">Back to Home</Link>
         </div>
       </footer>

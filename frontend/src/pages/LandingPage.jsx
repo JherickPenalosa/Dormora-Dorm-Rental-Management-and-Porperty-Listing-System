@@ -1,6 +1,9 @@
+import "@fontsource-variable/plus-jakarta-sans";
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import {
   ArrowRight,
+  ArrowUp,
   BedDouble,
   Building2,
   CalendarDays,
@@ -16,10 +19,12 @@ import {
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import dashboardImage from "../assets/dormora-hero-laptop.png";
+import riverside from "../assets/featured-rentals/riverside_dormitory.png";
+import maple from "../assets/featured-rentals/maple_residences.jpg";
+import central from "../assets/featured-rentals/central_stay_dorm.png";
 import "../App.css";
 
 // Illustrative sample listings; these are not verified photographs of actual Dormora properties.
-// Static image files belong in frontend/public/images/featured-rentals/.
 // The landing-page cards are previews only, not connected to the live listings API.
 const sampleRentals = [
   {
@@ -28,9 +33,7 @@ const sampleRentals = [
     location: "Near the university",
     price: 4500,
     type: "Shared room",
-    imageStyle: "rental-image-one",
-    image:
-      "src/assets/featured-rentals/riverside_dormitory.png",
+    image: riverside,
     imageAlt: "Sample shared dormitory bedroom with bunk beds",
   },
   {
@@ -39,9 +42,7 @@ const sampleRentals = [
     location: "City center",
     price: 5000,
     type: "Private room",
-    imageStyle: "rental-image-two",
-    image:
-      "src/assets/featured-rentals/maple_residences.jpg",
+    image: maple,
     imageAlt: "Illustrative modern private rental room with a bed and desk",
   },
   {
@@ -50,9 +51,7 @@ const sampleRentals = [
     location: "Near public transport",
     price: 4800,
     type: "Dormitory",
-    imageStyle: "rental-image-three",
-    image:
-      "src/assets/featured-rentals/central_stay_dorm.png",
+    image: central,
     imageAlt: "Sample furnished dormitory room with a study area",
   },
 ];
@@ -67,12 +66,7 @@ function LandingPage({ darkMode, onToggleTheme }) {
   }
 
   return (
-    <div className={darkMode ? "dormora dark-mode" : "dormora light-mode"}>
-      {/* System title above the navigation */}
-      <div className="system-title-bar">
-        Dormora: A Secure Web-Based Rental Management and Property Listing System
-      </div>
-
+    <div className={darkMode ? "dormora landing dark-mode" : "dormora landing light-mode"}>
       {/* SECTION 1: REUSABLE NAVBAR */}
       <Navbar
         darkMode={darkMode}
@@ -97,8 +91,7 @@ function LandingPage({ darkMode, onToggleTheme }) {
               </h1>
 
               <p>
-                Discover places to rent, manage your monthly payments, and
-                keep your rental records organized in one convenient place.
+                Browse dorms, contact property owners, and keep track of rent payments and due dates in one place.
               </p>
 
               <div className="hero-buttons">
@@ -125,7 +118,6 @@ function LandingPage({ darkMode, onToggleTheme }) {
               </div>
             </div>
 
-            {/* Temporary laptop preview */}
             <div className="hero-preview">
               <img
                 src={dashboardImage}
@@ -198,19 +190,15 @@ function LandingPage({ darkMode, onToggleTheme }) {
             <div>
               <h2>Featured Rentals</h2>
               <p>
-                Examples of how available properties will appear in Dormora.
+                These sample listings show how rooms and monthly rates appear on Dormora.
               </p>
             </div>
-            <span className="preview-note">Sample listings only</span>
           </div>
 
           <div className="rental-grid">
             {sampleRentals.map((rental) => (
               <article className="rental-card" key={rental.id}>
-                <div
-                  className={`rental-image ${rental.imageStyle}`}
-                  style={{ position: "relative", overflow: "hidden" }}
-                >
+                <div className="rental-image">
                   {/* Preserve the original placeholder if an image cannot load. */}
                   <BedDouble size={43} strokeWidth={1.4} aria-hidden="true" />
                   <span>Photo preview</span>
@@ -219,23 +207,14 @@ function LandingPage({ darkMode, onToggleTheme }) {
                     alt={rental.imageAlt}
                     loading="lazy"
                     decoding="async"
-                    style={{
-                      display: "block",
-                      position: "absolute",
-                      inset: 0,
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                      objectPosition: "center",
-                    }}
                     onError={(event) => {
                       event.currentTarget.style.display = "none";
                     }}
                   />
+                  <span className="rental-type">{rental.type}</span>
                 </div>
 
                 <div className="rental-details">
-                  <span className="rental-type">{rental.type}</span>
                   <h3>{rental.name}</h3>
                   <p>
                     <MapPin size={15} />
@@ -259,7 +238,6 @@ function LandingPage({ darkMode, onToggleTheme }) {
           <div className="section-heading">
             <div>
               <h2>How Dormora Works</h2>
-              <p>Simple tools for the two types of users.</p>
             </div>
           </div>
 
@@ -270,10 +248,11 @@ function LandingPage({ darkMode, onToggleTheme }) {
               </div>
               <div>
                 <h3>For Renters</h3>
-                <p>
-                  Find available rentals, plan move-in costs, and track
-                  your rent and deposit privately.
-                </p>
+                <ol>
+                  <li>Compare rooms, locations, and monthly rent.</li>
+                  <li>Send an inquiry and discuss details with the owner.</li>
+                  <li>Once assigned a room, check due dates and payments.</li>
+                </ol>
               </div>
             </article>
 
@@ -283,10 +262,11 @@ function LandingPage({ darkMode, onToggleTheme }) {
               </div>
               <div>
                 <h3>For Property Owners</h3>
-                <p>
-                  Publish rental listings with photos, update prices,
-                  and manage availability.
-                </p>
+                <ol>
+                  <li>List your property with photos, rates, and availability.</li>
+                  <li>Review inquiries and assign rooms to renters.</li>
+                  <li>Record rent payments and check outstanding balances.</li>
+                </ol>
               </div>
             </article>
           </div>
@@ -296,16 +276,15 @@ function LandingPage({ darkMode, onToggleTheme }) {
         <section className="about-section page-container" id="about">
           <div className="about-banner">
             <div>
-              <h2>Find your next place. Stay organized.</h2>
-              <p>
-                Designed to make rental discovery and personal rent tracking simpler.
-              </p>
+              <h2>Find a room or list your property.</h2>
+              <p>Join Dormora to manage your rental from the first inquiry to monthly rent.</p>
             </div>
-            <a className="button button-white" href="#home">
-              Back to Top
-              <ArrowRight size={18} />
-            </a>
+            <div className="account-links">
+              <Link className="button button-white" to="/register">Create an account</Link>
+              <Link to="/login">Log In</Link>
+            </div>
           </div>
+          <a className="back-top" href="#home">Back to Top <ArrowUp size={16} /></a>
         </section>
       </main>
 

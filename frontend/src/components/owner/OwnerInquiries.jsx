@@ -10,6 +10,9 @@
  * Preserves the File 24 accept/reject, filters, and existing page layout.
  */
 
+import OwnerFeatureHeader from "./OwnerFeatureHeader.jsx";
+import "../../styles/components/owner-feature-header.css";
+import { DORMORA_API_BASE_URL } from "../../services/dormoraApi.js";
 import "../../styles/components/owner-inquiries.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -32,7 +35,7 @@ import {
   XCircle,
 } from "lucide-react";
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = DORMORA_API_BASE_URL;
 const INQUIRIES_PATH = "/api/rental-inquiries";
 
 async function apiJson(path, options = {}) {
@@ -560,21 +563,34 @@ export default function OwnerInquiries({ account, onBack }) {
 
   return (
     <section className="oi-page">
-      <div className="oi-head">
-        <div>
-          <h1>Rental Inquiries</h1>
-          <p>Review requests and reply to renters interested in your properties.</p>
-        </div>
-        <div className="oi-head-actions">
-          {typeof onBack === "function" && (
-            <button type="button" className="oi-btn" onClick={onBack}>
-              <ArrowLeft size={16} /> Home
-            </button>
+      <div className="oi-head" style={{ display: "block" }}>
+        <OwnerFeatureHeader
+          title="Rental Inquiries"
+          description="Review requests and reply to renters interested in your properties."
+          illustration={(
+          <svg color="var(--primary)" width="136" height="84" viewBox="0 0 136 84" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round">
+          <circle cx="66" cy="42" r="41" fill="currentColor" opacity=".09"/>
+          <path d="M43 65V33L69 12l26 21v32H43Z" fill="var(--card)"/>
+          <path d="M36 36 69 9l33 27M61 65V43h16v22" strokeWidth="5"/>
+          <rect x="12" y="43" width="46" height="31" rx="5" fill="var(--card)"/>
+          <path d="m14 46 21 15 21-15"/>
+          <path d="M91 16h29q6 0 6 6v17q0 6-6 6h-16l-10 9v-9h-3q-6 0-6-6V22q0-6 6-6Z" fill="currentColor"/>
+          <path d="M96 31h1m8 0h1m8 0h1" stroke="var(--card)" strokeLinecap="round" strokeWidth="4"/>
+          </svg>
           )}
-          <button type="button" className="oi-btn" onClick={refresh} disabled={loading || busyId !== null}>
-            <RefreshCw size={16} /> Refresh
-          </button>
-        </div>
+          actions={(
+            <>
+              {typeof onBack === "function" && (
+                <button type="button" className="oi-btn" onClick={onBack}>
+                  <ArrowLeft size={16} /> Dashboard
+                </button>
+              )}
+              <button type="button" className="oi-btn" onClick={refresh} disabled={loading || busyId !== null}>
+                <RefreshCw size={16} /> Refresh
+              </button>
+            </>
+          )}
+        />
       </div>
 
       <div className="oi-summary" aria-label="Inquiry statistics">

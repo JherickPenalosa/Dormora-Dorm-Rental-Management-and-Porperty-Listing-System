@@ -7,6 +7,7 @@
  * browser/account, not persisted in PostgreSQL or delivered as push alerts.
  * Preserves File 54 dashboard statistics, all role pages, theme and logout.
  */
+import { DORMORA_API_BASE_URL } from "../../services/dormoraApi.js";
 import { Fragment, useEffect, useRef, useState } from "react";
 import {
   PanelLeftClose, PanelLeftOpen, CircleCheck, MessageSquare,
@@ -85,8 +86,8 @@ const HOME = {
   },
 };
 
-const DASHBOARD_API = "http://localhost:8000/api/dashboard/summary";
-const NOTIFY_BASE = "http://localhost:8000";
+const DASHBOARD_API = `${DORMORA_API_BASE_URL}/api/dashboard/summary`;
+const NOTIFY_BASE = DORMORA_API_BASE_URL;
 const MAX_CONVERSATIONS_TO_CHECK = 8;
 const MAX_DISPLAY_NOTICES = 40;
 

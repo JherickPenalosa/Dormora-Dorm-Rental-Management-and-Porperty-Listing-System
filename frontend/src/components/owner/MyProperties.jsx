@@ -9,15 +9,19 @@
  * Uses File 12's POST /{property_id}/edit and /{property_id}/publish endpoints.
  */
 
+import { DORMORA_API_BASE_URL } from "../../services/dormoraApi.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft, Building2, Camera, CheckCircle2, DoorOpen,
   ImagePlus, MapPin, Pencil, Plus, Search, Send, Trash2, X,
 } from "lucide-react";
 
+import OwnerFeatureHeader from "./OwnerFeatureHeader.jsx";
+import propertyHeaderIllustration from "../../assets/dorm-discovery.png";
 import "../../styles/components/my-properties.css";
+import "../../styles/components/owner-feature-header.css";
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = DORMORA_API_BASE_URL;
 const OWNER_URL = `${API_BASE}/api/owner/properties`;
 const MAX_PHOTOS = 8;
 const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
@@ -319,21 +323,22 @@ export default function MyProperties({ account, onBack }) {
 
   return (
     <section className="mp-page">
-      <div className="mp-header">
-        <div className="mp-heading">
-          <h1>Your property portfolio</h1>
-          <p>Manage listings, monthly rent, and room availability.</p>
-        </div>
-        <div className="mp-header-actions">
-          {onBack && <button type="button" className="mp-button" onClick={onBack}>
-            <ArrowLeft size={17} /> Dashboard
-          </button>}
-          <button type="button" className="mp-button primary"
-            disabled={formOpen || saving || publishingId !== null} onClick={startNew}>
-            <Plus size={17} /> Add Property
-          </button>
-        </div>
-      </div>
+      <OwnerFeatureHeader
+        title="Your property portfolio"
+        description="Manage listings, monthly rent, and room availability."
+        illustration={<img src={propertyHeaderIllustration} alt="" />}
+        actions={(
+          <>
+            {onBack && <button type="button" className="mp-button" onClick={onBack}>
+              <ArrowLeft size={17} /> Dashboard
+            </button>}
+            <button type="button" className="mp-button primary"
+              disabled={formOpen || saving || publishingId !== null} onClick={startNew}>
+              <Plus size={17} /> Add Property
+            </button>
+          </>
+        )}
+      />
 
       <div className="mp-overview">
         {[

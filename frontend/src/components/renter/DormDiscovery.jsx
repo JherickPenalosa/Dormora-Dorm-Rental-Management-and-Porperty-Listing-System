@@ -6,6 +6,7 @@
  * Existing authentication and CSRF protections are enforced by FastAPI.
  * This form never reserves a room, assigns a tenant, or takes payment.
  */
+import { DORMORA_API_BASE_URL } from "../../services/dormoraApi.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft, ArrowRight, Building2, ChevronLeft, ChevronRight, Maximize2, CheckCircle2,
@@ -16,7 +17,7 @@ import {
 import discoveryArt from "../../assets/dorm-discovery.png";
 import "../../styles/components/dorm-discovery.css";
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = DORMORA_API_BASE_URL;
 const DISCOVERY_PATH = "/api/renter/discovery";
 const INQUIRY_PATH = "/api/rental-inquiries";
 

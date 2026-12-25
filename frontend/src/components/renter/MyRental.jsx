@@ -11,6 +11,7 @@
  * No rent invoices, payments, or tenant mutations are performed here.
  */
 
+import { DORMORA_API_BASE_URL } from "../../services/dormoraApi.js";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft, ChevronRight, MessagesSquare, Building2, CalendarDays, CheckCircle2, Clock3,
@@ -21,7 +22,7 @@ import homeArt from "../../assets/renter-home.png";
 import { ordinal } from "../../utils/rentalDay";
 import "../../styles/components/my-rental.css";
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = DORMORA_API_BASE_URL;
 const TENANCIES_API = `${API_BASE}/api/tenancies/mine`;
 
 function peso(value) {

@@ -10,6 +10,7 @@
  * The property owner records payments received outside Dormora.
  */
 
+import { DORMORA_API_BASE_URL } from "../../services/dormoraApi.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle, ArrowLeft, Building2, CalendarDays, CheckCircle2,
@@ -19,7 +20,7 @@ import {
 
 import "../../styles/components/rent-payments.css";
 
-const API_URL = "http://localhost:8000/api/rent-records/mine";
+const API_URL = `${DORMORA_API_BASE_URL}/api/rent-records/mine`;
 
 const STATUS = {
   pending: { label: "Pending", icon: Clock3 },

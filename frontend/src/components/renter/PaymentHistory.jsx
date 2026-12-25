@@ -13,6 +13,7 @@
  * No backend changes, database changes, or new dependencies are needed.
  */
 
+import { DORMORA_API_BASE_URL } from "../../services/dormoraApi.js";
 import { useEffect, useMemo, useState } from "react";
 import {
   Clock3,
@@ -32,7 +33,7 @@ import {
 
 import "../../styles/components/payment-history.css";
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = DORMORA_API_BASE_URL;
 const RENT_API = `${API_BASE}/api/rent-records`;
 
 // Mount global print isolation only while viewing Payment History.

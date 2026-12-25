@@ -16,6 +16,7 @@
  * An inquiry is not a reservation, tenancy, or payment.
  */
 
+import { DORMORA_API_BASE_URL } from "../../services/dormoraApi.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -38,7 +39,7 @@ import {
 
 import "../../styles/components/my-inquiries.css";
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = DORMORA_API_BASE_URL;
 const INQUIRIES_PATH = "/api/rental-inquiries";
 const STATUSES = ["pending", "accepted", "rejected", "withdrawn"];
 

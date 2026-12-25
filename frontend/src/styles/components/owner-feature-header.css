@@ -1,0 +1,82 @@
+/* Dormora — shared owner feature header. Import from OwnerFeatureHeader.jsx
+   when integrating the first owner page. Existing action styles are retained. */
+.df-home[data-role="property_owner"] .owner-feature-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(12px, 2vw, 28px);
+  min-width: 0;
+  padding: 20px clamp(18px, 3vw, 36px);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: linear-gradient(110deg, var(--banner) 40%, var(--card));
+  color: var(--text);
+}
+.df-home[data-role="property_owner"] .owner-feature-header__content {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.df-home[data-role="property_owner"] .owner-feature-header .owner-feature-header__title {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(24px, 2.3vw, 32px);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -.04em;
+}
+.df-home[data-role="property_owner"] .owner-feature-header .owner-feature-header__description {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.df-home[data-role="property_owner"] .owner-feature-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-top: 16px;
+}
+.df-home[data-role="property_owner"] .owner-feature-header__actions button {
+  min-height: 44px;
+  max-width: 100%;
+}
+.df-home[data-role="property_owner"] .owner-feature-header__actions button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.df-home[data-role="property_owner"] .owner-feature-header__illustration {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: clamp(90px, 13vw, 148px);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.df-home[data-role="property_owner"] .owner-feature-header__illustration > :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+@media (max-width: 700px) {
+  .df-home[data-role="property_owner"] .owner-feature-header {
+    padding: 16px;
+    gap: 12px;
+  }
+  .df-home[data-role="property_owner"] .owner-feature-header__illustration {
+    width: 76px;
+  }
+}
+@media (max-width: 480px) {
+  .df-home[data-role="property_owner"] .owner-feature-header {
+    align-items: flex-start;
+  }
+  .df-home[data-role="property_owner"] .owner-feature-header__illustration {
+    display: none;
+  }
+  .df-home[data-role="property_owner"] .owner-feature-header__actions {
+    gap: 8px;
+  }
+}

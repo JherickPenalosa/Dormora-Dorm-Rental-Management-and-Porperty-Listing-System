@@ -11,6 +11,9 @@
  * File 39 will connect this page to the owner sidebar.
  */
 
+import OwnerFeatureHeader from "./OwnerFeatureHeader.jsx";
+import "../../styles/components/owner-feature-header.css";
+import { DORMORA_API_BASE_URL } from "../../services/dormoraApi.js";
 import "../../styles/components/tenant-management.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -19,7 +22,7 @@ import {
   Wallet, XCircle,
 } from "lucide-react";
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = DORMORA_API_BASE_URL;
 const TENANCIES_PATH = "/api/tenancies";
 const INQUIRIES_PATH = "/api/rental-inquiries/owner";
 
@@ -288,15 +291,35 @@ export default function TenantManagement({ account, onBack }) {
 
   return <section className="tm-page">
 
-    <header className="tm-header">
-      <div><h1>Tenant Management</h1><p>Assign accepted renters to rooms and manage rental occupancy.</p></div>
-      <div className="tm-actions">
-        {onBack && <button className="tm-btn" type="button" onClick={onBack}><ArrowLeft size={16} /> Home</button>}
-        <button className="tm-btn" type="button" onClick={refresh} disabled={loading || saving || endingId !== null}>
-          <RefreshCw size={16} /> Refresh
-        </button>
-      </div>
-    </header>
+    <div className="tm-header" style={{ display: "block" }}>
+      <OwnerFeatureHeader
+        title="Tenant Management"
+        description="Assign accepted renters to rooms and manage rental occupancy."
+        illustration={(
+          <svg viewBox="0 0 136 100" aria-hidden="true" fill="none" stroke="var(--primary)" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round">
+            <circle cx="68" cy="50" r="46" fill="var(--primary)" opacity=".09" stroke="none" />
+            <path d="M45 78V35L75 12l30 23v43Z" fill="var(--card)" />
+            <path d="M38 38 75 9l37 29" strokeWidth="5" />
+            <path d="M76 78V52h16v26" fill="var(--soft)" />
+            <rect x="58" y="36" width="12" height="12" rx="2" fill="var(--soft)" />
+            <circle cx="30" cy="48" r="10" fill="var(--card)" />
+            <path d="M12 80v-7a18 18 0 0 1 36 0v7Z" fill="var(--card)" />
+            <circle cx="55" cy="61" r="8" fill="var(--card)" />
+            <path d="M41 85v-4a14 14 0 0 1 28 0v4Z" fill="var(--primary)" />
+            <circle cx="105" cy="75" r="9" fill="var(--card)" />
+            <path d="M114 75h15m-4 0v7m-5-7v5" strokeWidth="4" />
+          </svg>
+        )}
+        actions={(
+          <>
+            {onBack && <button className="tm-btn" type="button" onClick={onBack}><ArrowLeft size={16} /> Dashboard</button>}
+            <button className="tm-btn" type="button" onClick={refresh} disabled={loading || saving || endingId !== null}>
+              <RefreshCw size={16} /> Refresh
+            </button>
+          </>
+        )}
+      />
+    </div>
 
     {notice && <div className={`tm-message ${notice.type === "error" ? "error" : ""}`}
       role={notice.type === "error" ? "alert" : "status"}>

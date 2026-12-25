@@ -11,6 +11,9 @@
  * File 47 will connect this page to RoleHome.jsx.
  */
 
+import OwnerFeatureHeader from "./OwnerFeatureHeader.jsx";
+import "../../styles/components/owner-feature-header.css";
+import { DORMORA_API_BASE_URL } from "../../services/dormoraApi.js";
 import "../../styles/components/rent-records.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -20,7 +23,7 @@ import {
   Wallet,
 } from "lucide-react";
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = DORMORA_API_BASE_URL;
 const RENT_PATH = "/api/rent-records";
 const STATUS_LABELS = {
   pending: "Pending",
@@ -381,15 +384,38 @@ export default function RentRecords({ account, onBack }) {
 
   return <section className="rr-page">
 
-    <header className="rr-header">
-      <div><h1>Rent Records</h1><p>Create monthly rent charges and record payments received from tenants.</p></div>
-      <div className="rr-actions">
-        {typeof onBack === "function" && <button className="rr-btn" type="button" onClick={onBack}><ArrowLeft size={16}/> Home</button>}
+    <div className="rr-header" style={{ display: "block" }}>
+      <OwnerFeatureHeader
+        title="Rent Records"
+        description="Create monthly rent charges and record payments received from tenants."
+        illustration={(
+          <svg viewBox="0 0 210 148" aria-hidden="true" fill="none" strokeLinejoin="round" strokeLinecap="round">
+        <circle cx="105" cy="74" r="72" fill="currentColor" opacity=".09"/>
+        <ellipse cx="110" cy="133" rx="80" ry="6" fill="currentColor" opacity=".14"/>
+        <path d="M34 66Q34 53 46 50L139 25Q152 22 152 36V90H34Z" fill="#124e45"/>
+        <g transform="rotate(9 121 59)" strokeWidth="3">
+          <path d="M84 91V16l8 5 10-5 10 5 10-5 10 5 10-5 10 5 9-5v75Z" stroke="#579e89" fill="#f6fffa"/>
+          <path d="M100 35h43M100 45h26M100 55h37" stroke="#579e89"/>
+        </g>
+        <rect x="34" y="60" width="134" height="72" rx="13" fill="#12836d"/>
+        <rect x="41" y="67" width="120" height="58" rx="9" stroke="#85d7b4" strokeDasharray="4 5"/>
+        <rect x="127" y="83" width="49" height="27" rx="9" fill="#124e45"/>
+        <circle cx="141" cy="96" r="5" fill="#ffcf74"/>
+        <circle cx="45" cy="111" r="23" fill="#ffd580" stroke="#e3a348" strokeWidth="4"/>
+        <text x="45" y="119" textAnchor="middle" fontSize="23" fontWeight="bold" fill="#835018">&#8369;</text>
+        <path d="M41 20v16m-8-8h16m134 14v12m-6-6h12" stroke="currentColor" strokeWidth="3"/>
+      </svg>
+        )}
+        actions={(
+          <>
+            {typeof onBack === "function" && <button className="rr-btn" type="button" onClick={onBack}><ArrowLeft size={16}/> Dashboard</button>}
         <button className="rr-btn" type="button" disabled={loading || savingCharge || savingPayment} onClick={refresh}>
           <RefreshCw size={16}/> Refresh
         </button>
-      </div>
-    </header>
+          </>
+        )}
+      />
+    </div>
 
     {notice && <div className={`rr-notice ${notice.error ? "error" : ""}`} role={notice.error ? "alert" : "status"}>
       {notice.error ? <CircleAlert size={18}/> : <CheckCircle2 size={18}/>}<span>{notice.text}</span>

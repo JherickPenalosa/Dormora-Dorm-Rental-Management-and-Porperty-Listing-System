@@ -28,6 +28,8 @@ import { ordinal } from "../../utils/rentalDay";
 import MyRental from "../renter/MyRental";
 import RentPayments from "../renter/RentPayments";
 import PaymentHistory from "../renter/PaymentHistory";
+import Skeleton, { SkeletonRegion, SkeletonRecord } from "../ui/Skeleton";
+import LoadingSpinner from "../ui/LoadingSpinner";
 
 const PAGES = {
   renter: [
@@ -583,7 +585,11 @@ export default function RoleHome({
         }
       } catch (error) {
         if (!controller.signal.aborted) {
-          setSummaryError(error instanceof Error ? error.message : "Unable to load dashboard data.");
+          setSummaryError(error instanceof TypeError
+            ? (navigator.onLine === false
+              ? "Check your internet connection and try again."
+              : "Unable to reach Dormora. Please try again.")
+            : error instanceof Error ? error.message : "Unable to load dashboard data.");
         }
       } finally {
         if (!controller.signal.aborted) setSummaryLoading(false);
@@ -744,7 +750,7 @@ export default function RoleHome({
                         title="Refresh notifications"
                         onClick={() => setNoticeRefresh((value) => value + 1)}
                       >
-                        <RefreshCw size={13} />
+                        {noticeLoading ? <LoadingSpinner size="small" decorative inheritColor /> : <RefreshCw size={13} />}
                       </button>
                       <button
                         type="button"
@@ -761,7 +767,7 @@ export default function RoleHome({
                   )}
                   <div className="df-notification-list">
                     {noticeLoading && visibleNotices.length === 0 ? (
-                      <div className="df-notification-empty">Checking your rental updates…</div>
+                      <div className="df-notification-empty" role="status"><LoadingSpinner size="small" decorative /> Checking your rental updates…</div>
                     ) : visibleNotices.length === 0 ? (
                       <div className="df-notification-empty">No updates available right now. Use Refresh to check again.</div>
                     ) : visibleNotices.map((item) => (
@@ -852,7 +858,7 @@ export default function RoleHome({
                   disabled={summaryLoading}
                   onClick={() => setRefreshKey((key) => key + 1)}
                 >
-                  <RefreshCw size={15} /> Refresh data
+                  {summaryLoading ? <LoadingSpinner size="small" decorative inheritColor /> : <RefreshCw size={15} />} Refresh data
                 </button>
               </div>
               {summaryError && (
@@ -868,7 +874,9 @@ export default function RoleHome({
                       <span className="df-muted">{label}</span><Icon size={20} />
                     </div>
                     <p className="df-value" aria-live="polite">
-                      {role === "renter" && index === 3 && currentSummary
+                      {summaryLoading && !currentSummary
+                        ? <Skeleton variant="title" width="70%" />
+                        : role === "renter" && index === 3 && currentSummary
                         ? <span className="df-status" data-status={currentSummary.payment_status}>{stats[index]}</span>
                         : stats[index]}
                     </p>
@@ -881,9 +889,19 @@ export default function RoleHome({
                   <h3>{info.panel}</h3>
                   {role === "renter" && <p className="df-muted">Your current room and rent details</p>}
                   {!currentSummary ? (
-                    <div className="df-empty">
-                      {summaryLoading ? "Loading your latest records…" : summaryError ? "Summary unavailable. Refresh to try again." : info.empty}
-                    </div>
+                    summaryLoading ? (
+                      <SkeletonRegion label="Loading your latest records…" className="dormora-ui-skeleton-card">
+                        <div className="dormora-ui-skeleton-stack">
+                          <SkeletonRecord />
+                          <SkeletonRecord />
+                          <SkeletonRecord />
+                        </div>
+                      </SkeletonRegion>
+                    ) : (
+                      <div className="df-empty">
+                        {summaryError ? "Summary unavailable. Refresh to try again." : info.empty}
+                      </div>
+                    )
                   ) : role === "renter" && !currentSummary.tenancy_id ? (
                     <div className="df-empty">
                       No active room assigned yet. Browse dorms or review your rental inquiries.

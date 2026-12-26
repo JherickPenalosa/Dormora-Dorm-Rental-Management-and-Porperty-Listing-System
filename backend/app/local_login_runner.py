@@ -24,6 +24,8 @@ proxy, or on 0.0.0.0.
 
 from __future__ import annotations
 
+from app.local_port import API_ORIGIN, API_PORT
+
 import argparse
 import asyncio
 import ipaddress
@@ -33,7 +35,6 @@ from typing import Any
 from fastapi.routing import APIRoute
 
 _LOOPBACK_BIND = "127.0.0.1"
-_PORT = 8000
 _FRONTEND_ORIGIN = "http://localhost:5173"
 _DATABASE_NAME = "dormora_db"
 
@@ -252,7 +253,7 @@ async def _test_signed_csrf(app: Any, modules: tuple[Any, ...]) -> None:
     try:
         async with AsyncClient(
             transport=ASGITransport(app=app),
-            base_url="http://localhost:8000",
+            base_url=API_ORIGIN,
             follow_redirects=False,
             timeout=8.0,
         ) as client:
@@ -347,7 +348,7 @@ def main() -> None:
 
     _set_login_flags(modules, True)
     print("\nLOCAL LOGIN TEST MODE ACTIVE (NOT FOR PRODUCTION)")
-    print("API: http://localhost:8000 | React: http://localhost:5173")
+    print(f"API: {API_ORIGIN} | React: http://localhost:5173")
     print("Use localhost for BOTH URLs to preserve SameSite=Strict cookies.")
     print("WARNING: real logins write PostgreSQL data and send Gmail OTPs.")
     print("Registration remains disabled in this runner.")
@@ -359,7 +360,7 @@ def main() -> None:
     uvicorn.run(
         LoopbackGate(app),
         host=_LOOPBACK_BIND,
-        port=_PORT,
+        port=API_PORT,
         reload=False,
         workers=1,
         proxy_headers=False,

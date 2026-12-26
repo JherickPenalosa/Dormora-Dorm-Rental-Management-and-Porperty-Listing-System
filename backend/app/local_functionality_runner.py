@@ -18,6 +18,8 @@ send Gmail OTP messages. Never use a tunnel, proxy, or non-loopback bind.
 
 from __future__ import annotations
 
+from app.local_port import API_ORIGIN, API_PORT
+
 from fastapi import HTTPException, Request
 
 
@@ -283,7 +285,7 @@ def main() -> None:
     print("Renter discovery, inquiries, messages, tenancies, rent: PRESERVED")
     print("Admin read-only APIs and signed CSRF: PRESERVED")
     print("CSRF_REJECTED audit observer: ACTIVE")
-    print("Local development: http://localhost:8000")
+    print(f"Local development: {API_ORIGIN}")
     print("WARNING: Valid registration requests WRITE local DB rows and SEND real email OTPs.")
     print("Use only fictional test data and an inbox you control.")
     print("Never expose this development server through a tunnel or proxy.")
@@ -293,7 +295,7 @@ def main() -> None:
     uvicorn.run(
         CSRFAuditGate(LoopbackGate(app)),
         host="127.0.0.1",
-        port=8000,
+        port=API_PORT,
         reload=False,
         workers=1,
         proxy_headers=False,

@@ -23,11 +23,13 @@ Other 403 responses are NOT misclassified as CSRF failures.
 Normal `uvicorn app.main:app` is unchanged; this audit integration is scoped
 to this development runner until the main middleware is explicitly updated.
 
-STOP the old File 86 server before starting this one (both use port 8000).
+STOP the old File 86 server before starting this one (both use port 8100).
 NEVER expose this runner via a tunnel, reverse proxy or 0.0.0.0.
 """
 
 from __future__ import annotations
+
+from app.local_port import API_ORIGIN, API_PORT
 
 import argparse
 import asyncio
@@ -49,7 +51,6 @@ _RECOVERY_ROUTES = frozenset({
 })
 _FRONTEND_ORIGIN = "http://localhost:5173"
 _BIND_HOST = "127.0.0.1"
-_PORT = 8000
 
 
 class LocalRecoverySafetyError(RuntimeError):
@@ -217,7 +218,7 @@ async def _test_csrf_audit_observer() -> None:
         transport=ASGITransport(
             app=CSRFAuditGate(stub_app, writer=stub_write)
         ),
-        base_url="http://localhost:8000",
+        base_url=API_ORIGIN,
         timeout=8.0,
     ) as client:
         forged = await client.post("/forged")
@@ -344,7 +345,7 @@ async def _check_recovery_csrf(app: Any) -> None:
 
     async with AsyncClient(
         transport=ASGITransport(app=app),
-        base_url="http://localhost:8000",
+        base_url=API_ORIGIN,
         follow_redirects=False,
         timeout=8.0,
     ) as client:
@@ -505,7 +506,7 @@ def main() -> None:
     recovery.RECOVERY_ROUTES_ENABLED = True
 
     print("\nLOCAL PASSWORD RECOVERY TEST MODE ACTIVE (NOT FOR PRODUCTION)")
-    print("FastAPI: http://localhost:8000 | React: http://localhost:5173")
+    print(f"FastAPI: {API_ORIGIN} | React: http://localhost:5173")
     print(
         "Login, session and five recovery routes are enabled in THIS process."
     )
@@ -515,7 +516,7 @@ def main() -> None:
         "change passwords and send email."
     )
     print(
-        "STOP the original File 86 login runner first; port 8000 is shared."
+        "STOP the original File 86 login runner first; port 8100 is shared."
     )
     print(
         "NEVER expose this app with tunnels, proxies or a non-loopback bind."
@@ -527,7 +528,7 @@ def main() -> None:
     uvicorn.run(
         CSRFAuditGate(LoopbackGate(app)),
         host=_BIND_HOST,
-        port=_PORT,
+        port=API_PORT,
         reload=False,
         workers=1,
         proxy_headers=False,

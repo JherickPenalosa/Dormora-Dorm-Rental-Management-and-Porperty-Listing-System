@@ -22,16 +22,17 @@ you control. Not for production, tunneling, remote access, or deployment.
 
 from __future__ import annotations
 
+from app.local_port import API_ORIGIN, API_PORT
+
 import argparse
 import ipaddress
 from collections import Counter
 from typing import Any
 
 _LOOPBACK_BIND = "127.0.0.1"
-_PORT = 8000
 _FRONTEND_ORIGIN = "http://localhost:5173"
 _EXPECTED_DB_NAME = "dormora_db"
-_ALLOWED_HTTP_HOSTS = frozenset({"127.0.0.1:8000", "localhost:8000"})
+_ALLOWED_HTTP_HOSTS = frozenset({f"127.0.0.1:{API_PORT}", f"localhost:{API_PORT}"})
 
 
 class LocalRunnerSafetyError(Exception):
@@ -200,7 +201,7 @@ def main() -> None:
     otp.PUBLIC_REGISTRATION_OTP_ENABLED = True
 
     print("\nLOCAL-ONLY TEST MODE ACTIVE")
-    print("Browser API URL: http://localhost:8000 (bound to 127.0.0.1)")
+    print(f"Browser API URL: {API_ORIGIN} (bound to 127.0.0.1)")
     print("Use localhost on BOTH frontend and API: SameSite=Lax cookies need matching sites.")
     print("Allowed frontend: http://localhost:5173")
     print("WARNING: valid signup requests will WRITE local DB rows and SEND Gmail OTPs.")
@@ -214,7 +215,7 @@ def main() -> None:
     uvicorn.run(
         LoopbackGate(app),
         host=_LOOPBACK_BIND,
-        port=_PORT,
+        port=API_PORT,
         reload=False,
         workers=1,
         proxy_headers=False,

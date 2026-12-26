@@ -11,6 +11,8 @@
  * File 39 will connect this page to the owner sidebar.
  */
 
+import Skeleton, { SkeletonRegion, SkeletonRecord } from "../ui/Skeleton.jsx";
+import LoadingSpinner from "../ui/LoadingSpinner.jsx";
 import OwnerFeatureHeader from "./OwnerFeatureHeader.jsx";
 import "../../styles/components/owner-feature-header.css";
 import { DORMORA_API_BASE_URL } from "../../services/dormoraApi.js";
@@ -53,6 +55,15 @@ function messageFor(response, data, fallback) {
   if (response.status === 422) return "Invalid rental details. Review the form fields.";
   if (response.status < 500 && typeof data?.detail === "string") return data.detail;
   return fallback;
+}
+
+function retrievalMessage(message) {
+  if (/^(failed to fetch|networkerror.*|load failed|network request failed)$/i.test(message || "")) {
+    return typeof navigator !== "undefined" && navigator.onLine === false
+      ? "Check your internet connection and try again."
+      : "Unable to reach Dormora. Please try again in a moment.";
+  }
+  return message;
 }
 
 function peso(value) {
@@ -314,7 +325,7 @@ export default function TenantManagement({ account, onBack }) {
           <>
             {onBack && <button className="tm-btn" type="button" onClick={onBack}><ArrowLeft size={16} /> Dashboard</button>}
             <button className="tm-btn" type="button" onClick={refresh} disabled={loading || saving || endingId !== null}>
-              <RefreshCw size={16} /> Refresh
+              {loading ? <LoadingSpinner size="small" decorative inheritColor /> : <RefreshCw size={16} />} Refresh
             </button>
           </>
         )}
@@ -327,8 +338,24 @@ export default function TenantManagement({ account, onBack }) {
     </div>}
     {uncertain && <p className="tm-note" role="alert">Do not repeat the last action yet. Press Refresh to check whether the database saved it.</p>}
 
-    {loading ? <div className="tm-empty" role="status"><RefreshCw size={28} /><h3>Loading tenant records</h3><p>Checking your tenancies and accepted inquiries.</p></div>
-      : loadError ? <div className="tm-empty" role="alert"><CircleAlert size={28} /><h3>Unable to load Tenant Management</h3><p>{loadError}</p><button className="tm-btn" type="button" onClick={refresh}><RefreshCw size={16} /> Try Again</button></div>
+    {loading ? <SkeletonRegion label="Loading tenant records and accepted inquiries">
+      <div className="tm-summary">
+        {["Total Tenancies", "Active Tenants", "Ended Tenancies", "Ready to Assign"].map((label) => (
+          <div className="tm-stat" key={label}><span>{label}</span><Skeleton variant="title" width={48} /></div>
+        ))}
+      </div>
+      <div className="tm-assignment"><Skeleton variant="title" width="60%" /></div>
+      <article className="tm-card">
+        <div className="tm-section-head"><h2>Tenant Records</h2></div>
+        <div className="tm-list">
+          {[0, 1, 2].map((index) => <div className="tm-entry" key={index}>
+            <SkeletonRecord avatar />
+            <div className="tm-details">{[0, 1, 2, 3].map((field) => <div key={field}><Skeleton width="70%" /><Skeleton variant="title" width="85%" height={18} /></div>)}</div>
+          </div>)}
+        </div>
+      </article>
+    </SkeletonRegion>
+      : loadError ? <div className="tm-empty" role="alert"><CircleAlert size={28} /><h3>Unable to load Tenant Management</h3><p>{retrievalMessage(loadError)}</p><button className="tm-btn" type="button" onClick={refresh}><RefreshCw size={16} /> Try Again</button></div>
         : <>
           <div className="tm-summary" aria-label="Tenant management overview">
             {[
@@ -391,7 +418,7 @@ export default function TenantManagement({ account, onBack }) {
                 <div className="tm-form-footer">
                   <span className="tm-muted">Only assign a room after the renter and owner agree on the rental terms.</span>
                   <button className="tm-btn primary" type="submit" disabled={!selectedInquiry || saving || uncertain || requestBusy.current}>
-                    <KeyRound size={16}/>{saving ? "Assigning..." : "Assign Tenant"}
+                    {saving ? <LoadingSpinner size="small" decorative inheritColor /> : <KeyRound size={16}/>} {saving ? "Assigning..." : "Assign Tenant"}
                   </button>
                 </div>
               </form>
@@ -445,7 +472,7 @@ export default function TenantManagement({ account, onBack }) {
                     <div className="tm-actions">
                       <button className="tm-btn" type="button" disabled={endingId !== null} onClick={() => setConfirmEndId(null)}>Cancel</button>
                       <button className="tm-btn tm-danger" type="button" disabled={endingId !== null || uncertain}
-                        onClick={() => finishTenancy(item)}><CheckCircle2 size={15}/>{endingId === item.id ? "Ending..." : "Confirm End Tenancy"}</button>
+                        onClick={() => finishTenancy(item)}>{endingId === item.id ? <LoadingSpinner size="small" decorative inheritColor /> : <CheckCircle2 size={15}/>} {endingId === item.id ? "Ending..." : "Confirm End Tenancy"}</button>
                     </div>
                   </div>}
                 </section>;

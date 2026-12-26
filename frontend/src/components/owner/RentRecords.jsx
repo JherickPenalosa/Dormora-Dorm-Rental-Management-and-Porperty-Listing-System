@@ -11,6 +11,8 @@
  * File 47 will connect this page to RoleHome.jsx.
  */
 
+import Skeleton, { SkeletonRegion, SkeletonRecord } from "../ui/Skeleton.jsx";
+import LoadingSpinner from "../ui/LoadingSpinner.jsx";
 import OwnerFeatureHeader from "./OwnerFeatureHeader.jsx";
 import "../../styles/components/owner-feature-header.css";
 import { DORMORA_API_BASE_URL } from "../../services/dormoraApi.js";
@@ -22,6 +24,14 @@ import {
   CreditCard, History, Plus, Receipt, RefreshCw, Search, ShieldCheck,
   Wallet,
 } from "lucide-react";
+
+function retrievalMessage(message, fallback) {
+  if (/^(failed to fetch|networkerror.*|load failed|network request failed)$/i.test(message || "")) {
+    return typeof navigator !== "undefined" && navigator.onLine === false
+      ? "Check your internet connection and try again." : fallback;
+  }
+  return message || fallback;
+}
 
 const API_BASE = DORMORA_API_BASE_URL;
 const RENT_PATH = "/api/rent-records";
@@ -410,7 +420,7 @@ export default function RentRecords({ account, onBack }) {
           <>
             {typeof onBack === "function" && <button className="rr-btn" type="button" onClick={onBack}><ArrowLeft size={16}/> Dashboard</button>}
         <button className="rr-btn" type="button" disabled={loading || savingCharge || savingPayment} onClick={refresh}>
-          <RefreshCw size={16}/> Refresh
+          {loading ? <LoadingSpinner size="small" decorative inheritColor/> : <RefreshCw size={16}/>} Refresh
         </button>
           </>
         )}
@@ -432,8 +442,27 @@ export default function RentRecords({ account, onBack }) {
       </div>
     </div>}
 
-    {loading ? <Empty icon={RefreshCw} heading="Loading rent records" detail="Retrieving tenants, monthly charges, and balances from PostgreSQL." />
-      : loadError ? <Empty icon={CircleAlert} heading="Rent records unavailable" detail={loadError}>
+    {loading ? <SkeletonRegion label="Loading rent records…">
+        <section className="rr-summary">
+          {["Total Charges", "Total Paid", "Outstanding", "Overdue Charges"].map(label => <div className="rr-stat" key={label}>
+            <div className="rr-stat-heading">{label}</div><Skeleton variant="title" width="65%"/>
+          </div>)}
+        </section>
+        <div className="rr-panel dormora-ui-skeleton-stack" style={{padding: 20}}>
+          <Skeleton variant="title" width="55%"/>
+          <Skeleton variant="title" width="45%"/>
+        </div>
+        <div className="rr-list" style={{marginTop: 16}}>
+          {[1, 2, 3].map(index => <article className="rr-entry dormora-ui-skeleton-stack" key={index}>
+            <SkeletonRecord/>
+            <div className="rr-values">
+              {[1, 2, 3, 4].map(field => <div className="dormora-ui-skeleton-stack" key={field}><Skeleton width="70%"/><Skeleton variant="title" width="85%" height={20}/></div>)}
+            </div>
+            <Skeleton variant="button"/>
+          </article>)}
+        </div>
+      </SkeletonRegion>
+      : loadError ? <Empty icon={CircleAlert} heading="Rent records unavailable" detail={retrievalMessage(loadError, "Unable to retrieve rent records. Please try again in a moment.")}>
         <button className="rr-btn" type="button" onClick={refresh}><RefreshCw size={16}/> Try Again</button>
       </Empty> : <>
         <section className="rr-summary" aria-label="Rent ledger totals">
@@ -480,7 +509,7 @@ export default function RentRecords({ account, onBack }) {
               <div className="rr-form-end">
                 <span className="rr-muted">Charge creation does not collect a payment.</span>
                 <button className="rr-btn primary" type="submit" disabled={!selectedTenancy || savingCharge || savingPayment || uncertain}>
-                  <Plus size={16}/>{savingCharge ? "Creating..." : "Create Charge"}
+                  {savingCharge ? <LoadingSpinner size="small" decorative inheritColor/> : <Plus size={16}/>} {savingCharge ? "Creating..." : "Create Charge"}
                 </button>
               </div>
             </form>}
@@ -532,7 +561,7 @@ export default function RentRecords({ account, onBack }) {
               <p className="rr-muted">Confirm that {peso(amount)} was actually received for charge #{selectedCharge.charge_id} ({displayMonth(selectedCharge.billing_month)}) via {METHOD_LABELS[method]}. This creates an append-only payment record and cannot be deleted through this page.</p>
                 <div className="rr-actions">
                   <button className="rr-btn" type="button" onClick={() => setConfirmPayment(false)} disabled={savingPayment}>Cancel</button>
-                  <button className="rr-btn primary" type="submit" disabled={savingPayment || uncertain}><CheckCircle2 size={16}/>{savingPayment ? "Saving..." : "Confirm Payment Received"}</button>
+                  <button className="rr-btn primary" type="submit" disabled={savingPayment || uncertain}>{savingPayment ? <LoadingSpinner size="small" decorative inheritColor/> : <CheckCircle2 size={16}/>} {savingPayment ? "Saving..." : "Confirm Payment Received"}</button>
                 </div>
               </div>}
               {!confirmPayment && <div className="rr-form-end">
@@ -594,8 +623,8 @@ export default function RentRecords({ account, onBack }) {
                     }}><Wallet size={16}/> Record Payment</button>}
                 </div>
                 {expanded && <div className="rr-history">
-                  {historyState.loading ? <p className="rr-muted">Loading payment history...</p>
-                    : historyState.error ? <div className="rr-note" role="alert">{historyState.error}<div style={{marginTop:9}}>
+                  {historyState.loading ? <SkeletonRegion label="Loading payment history…" className="dormora-ui-skeleton-stack"><SkeletonRecord/><SkeletonRecord/></SkeletonRegion>
+                    : historyState.error ? <div className="rr-note" role="alert">{retrievalMessage(historyState.error, "Unable to retrieve payment history. Please try again.")}<div style={{marginTop:9}}>
                       <button type="button" className="rr-btn" onClick={() => setHistoryRevision((n) => n + 1)}>Retry</button></div></div>
                       : historyState.rows.length === 0 ? <p className="rr-muted">No payments recorded for this charge.</p>
                         : <div className="rr-history-list">{historyState.rows.map((payment) =>

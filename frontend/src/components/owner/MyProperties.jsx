@@ -16,6 +16,8 @@ import {
   ImagePlus, MapPin, Pencil, Plus, Search, Send, Trash2, X,
 } from "lucide-react";
 
+import Skeleton, { SkeletonPropertyCard } from "../ui/Skeleton";
+import { LoadingSpinner } from "../ui/LoadingSpinner";
 import OwnerFeatureHeader from "./OwnerFeatureHeader.jsx";
 import propertyHeaderIllustration from "../../assets/dorm-discovery.png";
 import "../../styles/components/my-properties.css";
@@ -151,7 +153,11 @@ export default function MyProperties({ account, onBack }) {
       if (!signal?.aborted) setProperties(rows);
     } catch (error) {
       if (!signal?.aborted && error?.name !== "AbortError") {
-        setLoadError(error?.message || "Unable to connect to the property service.");
+        setLoadError(navigator.onLine === false
+          ? "Check your internet connection and try again."
+          : error instanceof TypeError
+            ? "Unable to retrieve properties. Please try again in a moment."
+            : error?.message || "Unable to connect to the property service.");
       }
     } finally {
       if (!signal?.aborted) setLoading(false);
@@ -348,7 +354,7 @@ export default function MyProperties({ account, onBack }) {
         ].map(([label, value, Icon]) => (
           <div className="mp-stat" key={label}>
             <div className="mp-stat-heading"><span>{label}</span><Icon size={19} /></div>
-            <p className="mp-stat-value">{value}</p>
+            <p className="mp-stat-value">{loading ? <Skeleton variant="title" width="55%" height={26} /> : value}</p>
           </div>
         ))}
       </div>
@@ -435,6 +441,7 @@ export default function MyProperties({ account, onBack }) {
           <div className="mp-form-actions">
             <button type="button" className="mp-button" disabled={saving} onClick={closeForm}>Cancel</button>
             <button type="submit" className="mp-button primary" disabled={saving || publishingId !== null}>
+              {saving && <LoadingSpinner size="small" inheritColor decorative />}
               {saving ? "Saving…" : isEditing ? "Save Changes" : "Save Draft"}
             </button>
           </div>
@@ -442,7 +449,7 @@ export default function MyProperties({ account, onBack }) {
       )}
 
       <div className="mp-toolbar">
-        <h2>Property listings <span aria-live="polite">{filtered.length}</span></h2>
+        <h2>Property listings <span aria-live="polite">{loading ? "…" : loadError ? "—" : filtered.length}</span></h2>
         <label className="mp-search"><Search size={16} />
           <input type="search" placeholder="Search by name or address"
             aria-label="Search properties" value={search}
@@ -457,7 +464,12 @@ export default function MyProperties({ account, onBack }) {
       </div>
 
       {loading ? (
-        <div className="mp-empty" role="status">Loading your properties…</div>
+        <div role="status">
+          <span className="dormora-ui-visually-hidden">Loading your properties…</span>
+          <div className="mp-list" aria-hidden="true">
+            {[1, 2, 3].map(id => <SkeletonPropertyCard key={id} />)}
+          </div>
+        </div>
       ) : loadError ? (
         <div className="mp-empty" role="status">
           <Building2 size={33} /><h3>Listings Not Available</h3><p>{loadError}</p>
@@ -488,7 +500,7 @@ export default function MyProperties({ account, onBack }) {
                     <button type="button" className="mp-button primary"
                       disabled={saving || publishingId !== null}
                       onClick={() => publishProperty(property)}>
-                      <Send size={15} /> {isPublishing ? "Publishing…" : "Publish"}
+                      {isPublishing ? <LoadingSpinner size="small" inheritColor decorative /> : <Send size={15} />} {isPublishing ? "Publishing…" : "Publish"}
                     </button>
                   )}
                 </div>

@@ -10,6 +10,8 @@
  * Preserves the File 24 accept/reject, filters, and existing page layout.
  */
 
+import Skeleton, { SkeletonRegion, SkeletonRecord } from "../ui/Skeleton.jsx";
+import LoadingSpinner from "../ui/LoadingSpinner.jsx";
 import OwnerFeatureHeader from "./OwnerFeatureHeader.jsx";
 import "../../styles/components/owner-feature-header.css";
 import { DORMORA_API_BASE_URL } from "../../services/dormoraApi.js";
@@ -55,6 +57,14 @@ async function apiJson(path, options = {}) {
   }
 
   return { response, data };
+}
+
+function retrievalMessage(error, fallback) {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return "Check your internet connection and try again.";
+  }
+  if (error instanceof TypeError) return fallback;
+  return error?.message || fallback;
 }
 
 function errorMessage(response, data, fallback) {
@@ -138,7 +148,7 @@ function InquiryConversation({ inquiryId }) {
         }
       } catch (error) {
         if (!controller.signal.aborted) {
-          setLoadError(error?.message || "Could not load this conversation.");
+          setLoadError(retrievalMessage(error, "Unable to load this conversation. Please try again."));
         }
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -235,12 +245,12 @@ function InquiryConversation({ inquiryId }) {
         <h3><MessagesSquare size={19} /> Conversation</h3>
         <button type="button" className="oi-btn"
           onClick={refreshThread} disabled={loading || sending}>
-          <RefreshCw size={15} /> Refresh Messages
+          {loading ? <LoadingSpinner size="small" inheritColor decorative /> : <RefreshCw size={15} />} Refresh Messages
         </button>
       </div>
 
       {loading ? (
-        <p className="oi-thread-note" role="status">Loading private messages...</p>
+        <p className="oi-thread-note" role="status"><LoadingSpinner size="small" decorative /> Loading private messages...</p>
       ) : loadError ? (
         <div className="oi-thread-feedback error" role="alert">{loadError}</div>
       ) : (
@@ -284,7 +294,7 @@ function InquiryConversation({ inquiryId }) {
                 <small className="df-muted">{replyText.length}/1000 characters</small>
                 <button className="oi-btn primary" type="submit"
                   disabled={!canReply || sending || !replyText.trim()}>
-                  <Send size={15} /> {sending ? "Sending..." : "Send Reply"}
+                  {sending ? <LoadingSpinner size="small" inheritColor decorative /> : <Send size={15} />} {sending ? "Sending..." : "Send Reply"}
                 </button>
               </div>
             </form>
@@ -347,7 +357,7 @@ export default function OwnerInquiries({ account, onBack }) {
         if (!controller.signal.aborted) setInquiries(data.inquiries);
       } catch (caught) {
         if (!controller.signal.aborted) {
-          setError(caught?.message || "Could not connect to the Dormora backend.");
+          setError(retrievalMessage(caught, "Unable to retrieve rental inquiries. Please try again."));
         }
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -536,6 +546,7 @@ export default function OwnerInquiries({ account, onBack }) {
               <button type="button" className={openConfirmation.decision === "accepted" ? "oi-btn primary" : "oi-btn reject"}
                 disabled={busyId !== null}
                 onClick={() => submitDecision(item.id, openConfirmation.decision)}>
+                {busyId === item.id && <LoadingSpinner size="small" inheritColor decorative />}
                 {busyId === item.id ? "Saving..." : `Confirm ${openConfirmation.decision === "accepted" ? "Acceptance" : "Rejection"}`}
               </button>
             </div>
@@ -586,7 +597,7 @@ export default function OwnerInquiries({ account, onBack }) {
                 </button>
               )}
               <button type="button" className="oi-btn" onClick={refresh} disabled={loading || busyId !== null}>
-                <RefreshCw size={16} /> Refresh
+                {loading ? <LoadingSpinner size="small" inheritColor decorative /> : <RefreshCw size={16} />} Refresh
               </button>
             </>
           )}
@@ -603,7 +614,7 @@ export default function OwnerInquiries({ account, onBack }) {
           <button type="button" className={`oi-summary-item ${status}`} key={label}
             aria-pressed={statusFilter === status} onClick={() => filterBy(status, query)}>
             <span><Icon size={17} /> {label}</span>
-            <strong>{number}</strong>
+            <strong>{loading ? <Skeleton variant="title" width="36px" height="24px" /> : error ? "—" : number}</strong>
           </button>
         ))}
       </div>
@@ -644,15 +655,17 @@ export default function OwnerInquiries({ account, onBack }) {
       </div>
 
       <p className="oi-results">
-        {loading ? "Loading inquiries..." : `${visible.length} ${visible.length === 1 ? "inquiry" : "inquiries"} shown`}
+        {loading ? "Loading inquiries..." : error ? "Inquiries unavailable" : `${visible.length} ${visible.length === 1 ? "inquiry" : "inquiries"} shown`}
       </p>
 
       {loading ? (
-        <div className="oi-state" role="status">
-          <RefreshCw size={32} />
-          <h3>Loading Inquiries</h3>
-          <p>Retrieving renter requests from Dormora.</p>
-        </div>
+        <SkeletonRegion label="Loading rental inquiries…">
+          <div className="dormora-ui-skeleton-card">
+            {Array.from({ length: 3 }, (_, index) => (
+              <SkeletonRecord key={index} avatar />
+            ))}
+          </div>
+        </SkeletonRegion>
       ) : error ? (
         <div className="oi-state" role="alert">
           <XCircle size={32} />

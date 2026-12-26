@@ -19,6 +19,8 @@ import RegisterPage from "./pages/RegisterPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import PrivacyNoticePage from "./pages/PrivacyNoticePage";
 import ProtectedWorkspace from "./components/auth/ProtectedWorkspace";
+import ConnectivityBanner from "./components/ui/ConnectivityBanner";
+import "./styles/components/connectivity.css";
 
 const THEME_STORAGE_KEY = "dormora-theme";
 
@@ -47,6 +49,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <ConnectivityBanner darkMode={darkMode} />
       <Routes>
         <Route path="/" element={<LandingPage darkMode={darkMode} onToggleTheme={toggleTheme} />} />
         <Route path="/login" element={<LoginPage darkMode={darkMode} onToggleTheme={toggleTheme} />} />

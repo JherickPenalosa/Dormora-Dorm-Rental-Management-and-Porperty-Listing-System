@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 
 import "../../styles/components/rent-payments.css";
+import Skeleton, { SkeletonBanner, SkeletonRegion } from "../ui/Skeleton.jsx";
+import { LoadingSpinner } from "../ui/LoadingSpinner.jsx";
 
 const API_URL = `${DORMORA_API_BASE_URL}/api/rent-records/mine`;
 
@@ -77,7 +79,16 @@ function requestError(response, data) {
   if (response.status === 403) return "Rent Payments is available to active renter accounts only.";
   if (response.status === 429) return "Too many requests. Please refresh later.";
   if (response.status < 500 && typeof data?.detail === "string") return data.detail;
-  return "Unable to load rent records. Check that Dormora's backend is running.";
+  return "Unable to load rent records. Please try again in a moment.";
+}
+
+function retrievalMessage(message) {
+  if (/^(failed to fetch|networkerror.*|load failed|network request failed)$/i.test(message || "")) {
+    return typeof navigator !== "undefined" && navigator.onLine === false
+      ? "Check your internet connection and try again."
+      : "Unable to retrieve rent records. Please try again in a moment.";
+  }
+  return message;
 }
 
 function StatusPill({ status }) {
@@ -291,7 +302,7 @@ export default function RentPayments({ account, onBack, onHistory }) {
           {isRenter && (
             <button className="rp-btn" type="button" disabled={loading}
               onClick={() => setRefreshCount((count) => count + 1)}>
-              <RefreshCw size={16} /> Refresh
+              {loading ? <LoadingSpinner size="small" inheritColor decorative /> : <RefreshCw size={16} />} Refresh
             </button>
           )}
         </div>
@@ -300,9 +311,42 @@ export default function RentPayments({ account, onBack, onHistory }) {
         <StatePanel icon={ShieldCheck} heading="Renter access required"
           description="Only authenticated renter accounts can view their personal rent records." />
       ) : loading ? (
-        <div className="rp-loading" role="status">Loading rent records...</div>
+        <SkeletonRegion label="Loading rent records…">
+          <SkeletonBanner actions={2} />
+          <div className="rp-summary" style={{ marginTop: 16 }}>
+            {[[FileText, "Total charges", "total"], [CheckCircle2, "Recorded paid", "paid"],
+              [Wallet, "Outstanding balance", "partially_paid"], [Clock3, "Overdue charges", "overdue"]]
+              .map(([Icon, label, tone]) => (
+                <div key={label} className={`rp-stat ${tone}`}>
+                  <span><Icon size={18} />{label}</span>
+                  <strong><Skeleton variant="title" width="70%" /></strong>
+                </div>
+              ))}
+          </div>
+          <div className="rp-panel">
+            <h2><CreditCard size={21} /> Monthly rent charges</h2>
+            <div className="rp-list">
+              {[0, 1].map(index => (
+                <div key={index} className="rp-entry dormora-ui-skeleton-stack">
+                  <Skeleton variant="title" width="55%" />
+                  <Skeleton width="85%" />
+                  <Skeleton width="60%" />
+                  <div className="rp-fields">
+                    {[0, 1, 2].map(field => (
+                      <div key={field} className="dormora-ui-skeleton-stack">
+                        <Skeleton width="85%" />
+                        <Skeleton variant="title" width="70%" height={22} />
+                      </div>
+                    ))}
+                  </div>
+                  <Skeleton width="100%" height={8} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </SkeletonRegion>
       ) : error ? (
-        <StatePanel icon={AlertCircle} heading="Unable to load rent records" description={error}>
+        <StatePanel icon={AlertCircle} heading="Unable to load rent records" description={retrievalMessage(error)}>
           <button className="rp-btn primary" type="button"
             onClick={() => setRefreshCount((count) => count + 1)}>
             <RefreshCw size={16} /> Try Again

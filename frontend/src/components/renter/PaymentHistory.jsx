@@ -32,6 +32,8 @@ import {
 } from "lucide-react";
 
 import "../../styles/components/payment-history.css";
+import Skeleton, { SkeletonBanner, SkeletonRegion, SkeletonRecord } from "../ui/Skeleton.jsx";
+import LoadingSpinner from "../ui/LoadingSpinner.jsx";
 
 const API_BASE = DORMORA_API_BASE_URL;
 const RENT_API = `${API_BASE}/api/rent-records`;
@@ -154,6 +156,27 @@ async function fetchJson(url, signal) {
   try { data = await response.json(); } catch { /* A server error may not return JSON. */ }
   if (!response.ok) throw new Error(apiError(response, data));
   return data;
+}
+
+function retrievalMessage(message) {
+  if (/^(failed to fetch|networkerror.*|load failed|network request failed)$/i.test(message || "")) {
+    return typeof navigator !== "undefined" && navigator.onLine === false
+      ? "Check your internet connection and try again."
+      : "Unable to retrieve payment history. Please try again in a moment.";
+  }
+  return message;
+}
+
+function PaymentRecordsSkeleton() {
+  return (
+    <SkeletonRegion label="Loading recorded payments…">
+      <div className="dormora-ui-skeleton-stack" style={{ padding: 21 }}>
+        {Array.from({ length: 3 }, (_, index) => (
+          <SkeletonRecord key={index} />
+        ))}
+      </div>
+    </SkeletonRegion>
+  );
 }
 
 function StatePanel({ icon: Icon, heading, description, children }) {
@@ -304,7 +327,9 @@ export default function PaymentHistory({ account, onBack }) {
           {isRenter && (
             <button type="button" className="ph-btn" disabled={loadingCharges || loadingPayments}
               onClick={() => setRefreshCount((count) => count + 1)}>
-              <RefreshCw size={16} /> Refresh
+              {loadingCharges || loadingPayments
+                ? <LoadingSpinner size="small" inheritColor decorative />
+                : <RefreshCw size={16} />} Refresh
             </button>
           )}
           {isRenter && (
@@ -321,10 +346,25 @@ export default function PaymentHistory({ account, onBack }) {
         <StatePanel icon={ShieldCheck} heading="Renter access required"
           description="Only an authenticated renter can view personal payment history." />
       ) : loadingCharges ? (
-        <StatePanel icon={RefreshCw} heading="Loading rent history"
-          description="Retrieving your rent charges from Dormora." />
+        <SkeletonRegion label="Loading rent history…">
+          <SkeletonBanner actions={0} illustration={false} />
+          <div className="ph-overview">
+            {["Monthly rent", "Recorded payments", "Remaining balance"].map(label => (
+              <div className="ph-stat" key={label}>
+                <div className="ph-stat-label">{label}</div>
+                <div className="ph-stat-value"><Skeleton variant="title" width="110px" height={24} /></div>
+              </div>
+            ))}
+          </div>
+          <div className="ph-panel">
+            <h2 className="ph-panel-title"><History size={21} /> Recorded payments</h2>
+            <div className="dormora-ui-skeleton-stack" style={{ padding: 21 }}>
+              {Array.from({ length: 3 }, (_, index) => <SkeletonRecord key={index} />)}
+            </div>
+          </div>
+        </SkeletonRegion>
       ) : chargesError ? (
-        <StatePanel icon={AlertCircle} heading="Unable to load rent charges" description={chargesError}>
+        <StatePanel icon={AlertCircle} heading="Unable to load rent charges" description={retrievalMessage(chargesError)}>
           <button type="button" className="ph-btn primary"
             onClick={() => setRefreshCount((count) => count + 1)}>
             <RefreshCw size={16} /> Try Again
@@ -383,10 +423,9 @@ export default function PaymentHistory({ account, onBack }) {
               <div className="ph-panel">
                 <h2 className="ph-panel-title"><History size={21} /> Recorded payments</h2>
                 {loadingPayments || (!paymentsError && loadedPaymentChargeId !== selectedCharge.charge_id) ? (
-                  <StatePanel icon={RefreshCw} heading="Loading transactions"
-                    description="Checking owner-recorded payments for the selected month." />
+                  <PaymentRecordsSkeleton />
                 ) : paymentsError ? (
-                  <StatePanel icon={AlertCircle} heading="Unable to load transactions" description={paymentsError}>
+                  <StatePanel icon={AlertCircle} heading="Unable to load transactions" description={retrievalMessage(paymentsError)}>
                     <button type="button" className="ph-btn" onClick={() => setRefreshCount((count) => count + 1)}>
                       <RefreshCw size={16} /> Try Again
                     </button>

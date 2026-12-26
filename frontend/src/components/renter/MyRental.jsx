@@ -18,6 +18,8 @@ import {
   DoorOpen, History, MapPin, RefreshCw, ShieldCheck, Wallet,
 } from "lucide-react";
 
+import Skeleton, { SkeletonBanner, SkeletonRecord, SkeletonRegion } from "../ui/Skeleton.jsx";
+import { LoadingSpinner } from "../ui/LoadingSpinner.jsx";
 import homeArt from "../../assets/renter-home.png";
 import { ordinal } from "../../utils/rentalDay";
 import "../../styles/components/my-rental.css";
@@ -64,7 +66,17 @@ function errorMessage(response, data) {
   if (response.status === 403) return "This page requires an active renter account.";
   if (response.status === 429) return "Too many requests. Please try again later.";
   if (response.status < 500 && typeof data?.detail === "string") return data.detail;
-  return "Could not load rental information. Check that your backend is running.";
+  return "Could not load rental information. Please try again in a moment.";
+}
+
+function retrievalMessage(message) {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return "Check your internet connection and try again.";
+  }
+  if (/^(failed to fetch|networkerror.*|load failed|network request failed)$/i.test(message || "")) {
+    return "Unable to retrieve rental information. Please try again in a moment.";
+  }
+  return message;
 }
 
 function Status({ item, future = false }) {
@@ -181,7 +193,7 @@ export default function MyRental({ account, onBack, onNavigate }) {
         </button>}
         {isRenter && <button className="mr-btn" type="button" disabled={loading}
           onClick={() => setRevision(value => value + 1)}>
-          <RefreshCw size={16} /> Refresh
+          {loading ? <LoadingSpinner size="small" inheritColor decorative /> : <RefreshCw size={16} />} Refresh
         </button>}
       </div>
       {!isRenter ? (
@@ -191,16 +203,38 @@ export default function MyRental({ account, onBack, onNavigate }) {
           <p>This page is for authenticated renter accounts only.</p>
         </div>
       ) : loading ? (
-        <div className="mr-state" role="status">
-          <div className="mr-skeleton" />
-          <h2>Loading your rental</h2>
-          <p>Retrieving your tenancy records from Dormora.</p>
-        </div>
+        <SkeletonRegion label="Retrieving your tenancy records from Dormora.">
+          <div style={{ marginTop: 15 }}>
+            <SkeletonBanner actions={0} />
+          </div>
+          <div className="mr-stats">
+            {["Assigned room", "Agreed monthly rent", "Rent due day", "Rental duration"].map(label => (
+              <div className="mr-stat" key={label}>
+                <span>{label}</span>
+                <strong><Skeleton variant="title" width="70%" height={23} /></strong>
+              </div>
+            ))}
+          </div>
+          <div className="mr-columns">
+            <div className="mr-card dormora-ui-skeleton-stack">
+              <h2>Rental information</h2>
+              {[0, 1, 2, 3].map(index => <SkeletonRecord key={index} />)}
+            </div>
+            <div className="mr-card dormora-ui-skeleton-stack">
+              <h2>Quick actions</h2>
+              {[0, 1, 2].map(index => <Skeleton key={index} variant="button" width="100%" />)}
+            </div>
+          </div>
+          <div className="mr-card dormora-ui-skeleton-stack" style={{ marginTop: 16 }}>
+            <h2>Rental history</h2>
+            {[0, 1].map(index => <SkeletonRecord key={index} />)}
+          </div>
+        </SkeletonRegion>
       ) : error ? (
         <div className="mr-state" role="alert">
           <Building2 size={32} />
           <h2>Unable to load your rental</h2>
-          <p>{error}</p>
+          <p>{retrievalMessage(error)}</p>
           <button className="mr-btn primary" type="button"
             onClick={() => setRevision((value) => value + 1)}>
             <RefreshCw size={16} /> Try Again

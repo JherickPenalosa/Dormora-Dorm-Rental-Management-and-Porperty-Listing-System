@@ -13,7 +13,7 @@
       VITE_DORMORA_LOCAL_LOGIN=true
       VITE_DORMORA_RECAPTCHA_V2_SITE_KEY=<existing public site key>
   Works ONLY with Vite development at http://localhost:5173 and the explicit
-  backend File 86 local runner at http://localhost:8000.
+  backend File 86 local runner at http://localhost:8100.
   The pre-authentication challenge and authenticated session are HttpOnly
   browser cookies. Never read, store, or expose them in React/JavaScript.
   Never include user IDs, OTP IDs, passwords or OTPs in URLs or logs.
@@ -22,6 +22,7 @@
   then navigates to File 89's matching role-protected workspace. The backend
   remains the authority for authentication and role authorization.
 */
+import { DORMORA_API_BASE_URL } from "../services/dormoraApi.js";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -39,8 +40,9 @@ import {
   UserRound,
 } from "lucide-react";
 import "../App.css";
+import LoadingSpinner from "../components/ui/LoadingSpinner.jsx";
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = DORMORA_API_BASE_URL;
 
 const SITE_KEY = String(import.meta.env.VITE_DORMORA_RECAPTCHA_V2_SITE_KEY ||"").trim();
 
@@ -216,7 +218,7 @@ function LoginCaptcha({ siteKey, onToken, revision }) {
   return (
     <div className="dormora-login-captcha" aria-label="Google reCAPTCHA verification">
       <div ref={hostRef} />
-      {status === "loading" && <small role="status">Loading Google reCAPTCHA…</small>}
+      {status === "loading" && <small role="status"><LoadingSpinner size="small" decorative /> Loading Google reCAPTCHA…</small>}
       {status === "error" && (
         <div role="alert">
           <small>CAPTCHA could not load. Check your internet connection or browser shields.</small>
@@ -628,7 +630,7 @@ function LoginPage({ darkMode, onToggleTheme }) {
                 )}
                 <button type="submit" className="login-submit-button"
                   disabled={!LOCAL_LOGIN_ENABLED || !SITE_KEY || !captchaToken || busy || loginRestricted}>
-                  {busy ? "Verifying securely…" : "Log In"} <ArrowRight size={19} />
+                  {busy ? "Verifying securely…" : "Log In"} {busy ? <LoadingSpinner size="small" inheritColor decorative /> : <ArrowRight size={19} />}
                 </button>
               </form>
             )}
@@ -645,7 +647,7 @@ function LoginPage({ darkMode, onToggleTheme }) {
                 <p className="dormora-login-note">Codes expire after five minutes, and an updated code invalidates the previous one. The original pending-login challenge expires after 15 minutes.</p>
                 <button className="login-submit-button" type="submit"
                   disabled={busy || !/^\d{6}$/.test(code)}>
-                  {busy ? "Verifying…" : "Verify & Log In"} <ArrowRight size={19} />
+                  Verify & Log In <ArrowRight size={19} />
                 </button>
                 <div className="dormora-login-actions">
                   <button type="button" disabled={busy || secondsLeft > 0} onClick={handleResend}>
@@ -678,6 +680,11 @@ function LoginPage({ darkMode, onToggleTheme }) {
                     Start a new login
                   </button>
                 )}
+              </div>
+            )}
+            {busy && stage !== "password" && (
+              <div className="dormora-login-note" role="status">
+                <LoadingSpinner size="small" decorative /> Processing secure request…
               </div>
             )}
             {feedback && (

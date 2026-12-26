@@ -13,6 +13,7 @@
 
 import { useState } from "react";
 import { Eye, EyeOff, KeyRound } from "lucide-react";
+import LoadingSpinner from "../ui/LoadingSpinner";
 
 const ACTION_BUTTON_STYLE = {
   padding: "12px 18px",
@@ -238,7 +239,12 @@ function PasswordChangeForm({ busy, actionInFlight, setBusy, onSuccess, onSessio
             disabled={isBusy || !currentPassword || !meetsPolicy || newPassword !== confirmPassword}
             style={{ ...ACTION_BUTTON_STYLE, background: "var(--primary)", color: "var(--background)", fontWeight: 700 }}
           >
-            {submitting ? "Changing password…" : "Change password securely"}
+            {submitting ? (
+              <span role="status" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                <LoadingSpinner size="small" inheritColor decorative />
+                Changing password…
+              </span>
+            ) : "Change password securely"}
           </button>
           <button type="reset" disabled={isBusy} onClick={() => { clearPasswords(); setFeedback(null); setRevealed({ current: false, next: false, confirm: false }); }} style={ACTION_BUTTON_STYLE}>
             Clear fields

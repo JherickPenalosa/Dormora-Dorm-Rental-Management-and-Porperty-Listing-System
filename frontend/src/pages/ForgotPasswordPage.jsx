@@ -10,10 +10,11 @@
  *
  * Local testing ONLY: Vite http://localhost:5173 with
  * VITE_DORMORA_LOCAL_LOGIN=true and VITE_DORMORA_RECAPTCHA_V2_SITE_KEY set.
- * Start File 129's --enable-local-recovery runner on localhost:8000.
+ * Start File 129's --enable-local-recovery runner on localhost:8100.
  * This page alone does not enable recovery in a normal backend process.
  */
 
+import { DORMORA_API_BASE_URL } from "../services/dormoraApi.js";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -33,8 +34,9 @@ import {
   UserRound,
 } from "lucide-react";
 import "../App.css";
+import LoadingSpinner from "../components/ui/LoadingSpinner.jsx";
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = DORMORA_API_BASE_URL;
 const SITE_KEY = String(import.meta.env.VITE_DORMORA_RECAPTCHA_V2_SITE_KEY ||"").trim();
 const LOCAL_RECOVERY_ENABLED =
   import.meta.env.DEV === true &&
@@ -206,7 +208,7 @@ function RecoveryCaptcha({ siteKey, onToken, revision }) {
   return (
     <div aria-label="Google reCAPTCHA verification">
       <div ref={hostRef} />
-      {status === "loading" && <small role="status">Loading Google reCAPTCHA…</small>}
+      {status === "loading" && <small role="status"><LoadingSpinner size="small" decorative /> Loading Google reCAPTCHA…</small>}
       {status === "error" && (
         <div role="alert" style={{ display: "grid", gap: 6 }}>
           <small>CAPTCHA could not load. Check your connection or browser shields.</small>
@@ -512,7 +514,7 @@ function ForgotPasswordPage({ darkMode, onToggleTheme }) {
                 </div>
                 <button className="forgot-submit-button" type="submit"
                   disabled={!recoveryReady || !captchaToken || busy || !username.trim()}>
-                  {busy ? "Verifying…" : "Continue securely"} {!busy && <ArrowRight size={18} />}
+                  {busy ? "Verifying…" : "Continue securely"} {busy ? <LoadingSpinner size="small" inheritColor decorative /> : <ArrowRight size={18} />}
                 </button>
               </form>
             )}
@@ -543,7 +545,7 @@ function ForgotPasswordPage({ darkMode, onToggleTheme }) {
                 </div>
                 <button className="forgot-submit-button" type="submit"
                   disabled={busy || !questionId || !answer || !confirmAnswer || answer !== confirmAnswer}>
-                  {busy ? "Checking answer…" : "Verify answer and send email code"} {!busy && <ArrowRight size={18} />}
+                  {busy ? "Checking answer…" : "Verify answer and send email code"} {busy ? <LoadingSpinner size="small" inheritColor decorative /> : <ArrowRight size={18} />}
                 </button>
               </form>
             )}
@@ -562,7 +564,7 @@ function ForgotPasswordPage({ darkMode, onToggleTheme }) {
                   <small style={{ color: "var(--muted)" }}>Five-minute code expiry · Maximum three incorrect attempts.</small>
                 </div>
                 <button className="forgot-submit-button" type="submit" disabled={busy || otp.length !== 6}>
-                  {busy ? "Verifying code…" : "Verify code"} {!busy && <ArrowRight size={18} />}
+                  Verify code <ArrowRight size={18} />
                 </button>
                 <button type="button" style={SECONDARY_STYLE} disabled={busy || secondsLeft > 0} onClick={resendOtp}>
                   <RefreshCw size={15} /> {secondsLeft > 0 ? `Resend available in ${secondsLeft}s` : "Resend verification code"}
@@ -592,7 +594,7 @@ function ForgotPasswordPage({ darkMode, onToggleTheme }) {
                 <small>Choose a password different from your current one and the previous two.</small>
                 <button className="forgot-submit-button" type="submit"
                   disabled={busy || !hasValidPassword || nextPassword !== confirmPassword}>
-                  {busy ? "Updating password…" : "Change password securely"} {!busy && <ArrowRight size={18} />}
+                  {busy ? "Updating password…" : "Change password securely"} {busy ? <LoadingSpinner size="small" inheritColor decorative /> : <ArrowRight size={18} />}
                 </button>
               </form>
             )}
@@ -603,6 +605,11 @@ function ForgotPasswordPage({ darkMode, onToggleTheme }) {
               </div>
             )}
 
+            {step === 2 && busy && (
+              <p role="status" className="forgot-notice">
+                <LoadingSpinner size="small" decorative /> Processing secure verification request…
+              </p>
+            )}
             {feedback && <p role={feedback.kind === "error" ? "alert" : "status"}
               className="forgot-notice" data-kind={feedback.kind}>
               {feedback.text}

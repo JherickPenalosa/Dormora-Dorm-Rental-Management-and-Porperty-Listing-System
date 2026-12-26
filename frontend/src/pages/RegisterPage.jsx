@@ -22,6 +22,7 @@
   OTP expiry text stays at the backend's existing value until that policy is updated.
 */
 
+import { DORMORA_API_BASE_URL } from "../services/dormoraApi.js";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -37,10 +38,11 @@ import {
   Building2,
 } from "lucide-react";
 import "../App.css";
+import LoadingSpinner from "../components/ui/LoadingSpinner.jsx";
 
 // These are PUBLIC frontend settings, never the reCAPTCHA secret key.
 // Production builds always disable registration requests through this page.
-const API_BASE = "http://localhost:8000";
+const API_BASE = DORMORA_API_BASE_URL;
 const SITE_KEY = String(import.meta.env.VITE_DORMORA_RECAPTCHA_V2_SITE_KEY || "").trim();
 const LOCAL_SUBMISSION_OPT_IN =
   import.meta.env.DEV === true &&
@@ -176,7 +178,7 @@ function RegistrationCaptcha({ siteKey, onToken }) {
       <div ref={holder} />
       {loading && (
         <p className="register-inline-note" role="status">
-          Loading Google reCAPTCHA checkbox…
+          <LoadingSpinner size="small" decorative /> Loading Google reCAPTCHA checkbox…
         </p>
       )}
       {errorText && (
@@ -768,7 +770,7 @@ function RegisterPage({ darkMode, onToggleTheme }) {
     try {
       const { result: csrfResponse, body: csrfBody } = await requestJson("/api/csrf");
       if (!csrfResponse.ok || typeof csrfBody?.csrf_token !== "string") {
-        setSubmitError("Could not start secure registration. Confirm File 63 is running on port 8000.");
+        setSubmitError("Could not start secure registration. Check that the Dormora backend is running.");
         return;
       }
       // No PII is sent in URL parameters; secrets stay only in the HTTPS
@@ -1464,7 +1466,7 @@ function RegisterPage({ darkMode, onToggleTheme }) {
                 disabled={submitting || submissionSucceeded || submissionUncertain}>
                 {step < lastStep ? "Continue" : submitting ? "Submitting securely..." :
                   LOCAL_SUBMISSION_OPT_IN ? "Create Pending Account" : "Test Registration Fields"}
-                {!submitting && <ArrowRight size={18} />}
+                {submitting ? <LoadingSpinner size="small" inheritColor decorative /> : <ArrowRight size={18} />}
               </button>
             </div>
             {(step === 0 || step === lastStep) && (
@@ -1550,7 +1552,7 @@ function RegisterPage({ darkMode, onToggleTheme }) {
                     </p>
                     <button className="register-submit-button" type="submit"
                       disabled={otpBusy || otpCode.length !== 6}>
-                      {otpBusy ? "Checking verification code…" : "Verify email and activate account"}
+                      {"Verify email and activate account"}
                       {!otpBusy && <ArrowRight size={18} />}
                     </button>
                   </form>
@@ -1565,6 +1567,11 @@ function RegisterPage({ darkMode, onToggleTheme }) {
                     Resend: at most 3 per 15 minutes, with a 60-second cooldown.
                     Resending generates a replacement code; older codes stop working.
                   </p>
+                  {otpBusy && (
+                    <p className="register-inline-note" role="status">
+                      <LoadingSpinner size="small" decorative /> Processing secure verification request…
+                    </p>
+                  )}
                   {otpFeedback && (
                     <div className="dormora-otp-feedback" data-kind={otpFeedback.kind}
                       role={otpFeedback.kind === "error" ? "alert" : "status"}>

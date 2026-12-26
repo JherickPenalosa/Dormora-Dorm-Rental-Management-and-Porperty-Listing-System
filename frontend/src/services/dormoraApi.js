@@ -9,7 +9,7 @@
  * Does NOT enable any form, login, or authenticated route.
  *
  * IMPORTANT: Visit React at http://localhost:5173 and use FastAPI at
- * http://localhost:8000. Mixing localhost with 127.0.0.1 can prevent
+ * http://localhost:8100. Mixing localhost with 127.0.0.1 can prevent
  * the browser from sending SameSite CSRF cookies.
  *
  * For a future deployment, configure VITE_DORMORA_API_BASE_URL with the
@@ -21,7 +21,7 @@ const configuredUrl = import.meta.env?.VITE_DORMORA_API_BASE_URL;
 export const DORMORA_API_BASE_URL =
   typeof configuredUrl === "string" && configuredUrl.trim()
     ? configuredUrl.trim().replace(/\/+$/, "")
-    : "http://localhost:8000";
+    : "http://localhost:8100";
 
 // Kept only in module memory; never save a CSRF token in localStorage or a URL.
 let csrfToken = null;
@@ -38,7 +38,7 @@ async function fetchPublicGet(path) {
   } catch {
     throw new Error(
       "Cannot reach the Dormora backend. Check that FastAPI is running on " +
-        "http://localhost:8000 and the React page uses http://localhost:5173."
+        "http://localhost:8100 and the React page uses http://localhost:5173."
     );
   }
 

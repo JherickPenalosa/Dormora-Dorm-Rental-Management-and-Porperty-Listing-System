@@ -11,12 +11,15 @@
  * component and deletes the old inline dashboard implementation.
  */
 
+import { DORMORA_API_BASE_URL } from "../../services/dormoraApi.js";
 import { useEffect, useRef, useState } from "react";
 import { RefreshCw, ShieldCheck, TriangleAlert, LockKeyhole, Ban } from "lucide-react";
 import AdminSecurityEventHistory from "./AdminSecurityEventHistory";
+import Skeleton, { SkeletonRegion, SkeletonRecord } from "../ui/Skeleton";
+import LoadingSpinner from "../ui/LoadingSpinner";
 
 // Keep these values aligned with File 112 until shared configuration is moved.
-const API_BASE = "http://localhost:8000";
+const API_BASE = DORMORA_API_BASE_URL;
 const ACTION_BUTTON_STYLE = {
   padding: "12px 18px",
   borderRadius: 10,
@@ -192,7 +195,9 @@ function AdminSecurityDashboard({ onAccessLost, section }) {
         if (controller.signal.aborted || error?.name === "AbortError") return;
         setReportState({
           kind: "error",
-          message: "Could not connect to the security monitoring API.",
+          message: typeof navigator !== "undefined" && navigator.onLine === false
+            ? "Check your internet connection and retry the report."
+            : "Could not connect to the security monitoring API. Please retry the report.",
         });
       }
     }
@@ -305,14 +310,38 @@ function AdminSecurityDashboard({ onAccessLost, section }) {
           disabled={reportState.kind === "loading"}
           style={ACTION_BUTTON_STYLE}
         >
-          <RefreshCw size={16} style={{ verticalAlign: "middle" }} /> Refresh report
+          {reportState.kind === "loading"
+            ? <LoadingSpinner size="small" decorative inheritColor />
+            : <RefreshCw size={16} style={{ verticalAlign: "middle" }} />}
+          {reportState.kind === "loading" ? " Refreshing report…" : " Refresh report"}
         </button>
       </div>
 
       {reportState.kind === "loading" && (
-        <p role="status" style={{ marginTop: 20 }}>
-          Loading administrator security report…
-        </p>
+        <SkeletonRegion label="Loading administrator security report…">
+          <div style={{ marginTop: 20, display: "grid", gap: 16 }}>
+            {section !== "findings" && (
+              <>
+                <div className="as-stats">
+                  {["Successful logins", "Failed logins", "Lockout tier events", "IP block events"].map((label) => (
+                    <div key={label}>
+                      <span>{label}</span>
+                      <Skeleton variant="title" width="50%" />
+                    </div>
+                  ))}
+                </div>
+                <div style={panelStyle} className="dormora-ui-skeleton-stack">
+                  <h3 style={{ margin: 0 }}>Current security indicators</h3>
+                  {Array.from({ length: 5 }, (_, index) => <SkeletonRecord key={index} />)}
+                </div>
+              </>
+            )}
+            <div style={panelStyle} className="dormora-ui-skeleton-stack">
+              <h3 style={{ margin: 0 }}>{section === "findings" ? "Saved findings" : "Security report"}</h3>
+              {Array.from({ length: 3 }, (_, index) => <SkeletonRecord key={index} />)}
+            </div>
+          </div>
+        </SkeletonRegion>
       )}
 
       {reportState.kind === "error" && (

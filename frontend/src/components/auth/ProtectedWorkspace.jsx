@@ -9,6 +9,7 @@
  * No database changes, new routes, mutations, or new dependencies.
  */
 
+import { DORMORA_API_BASE_URL } from "../../services/dormoraApi.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Link,
@@ -44,8 +45,10 @@ import AdminSecurityDashboard from "../admin/AdminSecurityDashboard";
 import PasswordChangeForm from "../account/PasswordChangeForm";
 import "../../styles/components/settings.css";
 import RoleHome from "../home/RoleHome";
+import Skeleton, { SkeletonRegion } from "../ui/Skeleton";
+import LoadingSpinner, { LoadingPanel } from "../ui/LoadingSpinner";
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = DORMORA_API_BASE_URL;
 
 const LOCAL_LOGIN_ENABLED =
   import.meta.env.DEV === true &&
@@ -330,9 +333,7 @@ function AdminUserDirectory({ onAccessLost }) {
       } catch (cause) {
         if (!controller.signal.aborted) {
           setError(
-            cause instanceof Error
-              ? cause.message
-              : "Unable to load the user directory."
+            navigator.onLine === false ? "Check your internet connection." : cause instanceof TypeError ? "Unable to reach the user directory." : cause instanceof Error ? cause.message : "Unable to load the user directory."
           );
         }
       } finally {
@@ -368,11 +369,22 @@ function AdminUserDirectory({ onAccessLost }) {
           disabled={loading}
           onClick={() => setReload((value) => value + 1)}
         >
-          <RefreshCw size={16} /> Refresh
+          {loading ? <LoadingSpinner size="small" decorative inheritColor /> : <RefreshCw size={16} />} Refresh
         </button>
       </div>
 
-      {data && (
+      {loading ? (
+        <SkeletonRegion label="Loading account totals…">
+          <div className="ad-stats">
+            {["Total users", "Renters", "Property owners"].map((label) => (
+              <div className="ad-stat" key={label}>
+                <div className="ad-stat-label">{label}</div>
+                <Skeleton variant="title" width="50%" />
+              </div>
+            ))}
+          </div>
+        </SkeletonRegion>
+      ) : data && (
         <div className="ad-stats" aria-label="Account totals">
           <div className="ad-stat">
             <div className="ad-stat-label"><Users size={17} /> Total users</div>
@@ -433,7 +445,16 @@ function AdminUserDirectory({ onAccessLost }) {
       )}
 
       {loading ? (
-        <div className="ad-state" role="status">Loading registered accounts…</div>
+        <SkeletonRegion label="Loading registered accounts…">
+          <div className="ad-table-wrap">
+            <table className="ad-table">
+              <thead><tr>{["Username", "Account role", "Account status", "Email verified"].map((label) => <th key={label} scope="col">{label}</th>)}</tr></thead>
+              <tbody>{Array.from({ length: 5 }, (_, index) => (
+                <tr key={index}>{Array.from({ length: 4 }, (_, cell) => <td key={cell}><Skeleton width="85%" /></td>)}</tr>
+              ))}</tbody>
+            </table>
+          </div>
+        </SkeletonRegion>
       ) : !error && data && data.users.length === 0 ? (
         <div className="ad-state" role="status">
           No renter or property-owner accounts match your filters.
@@ -567,7 +588,7 @@ function AdminPropertyDirectory({ onAccessLost }) {
         if (!controller.signal.aborted) setData(body);
       } catch (cause) {
         if (!controller.signal.aborted) {
-          setError(cause instanceof Error ? cause.message : "Unable to load property listings.");
+          setError(navigator.onLine === false ? "Check your internet connection." : cause instanceof TypeError ? "Unable to load property listings." : cause instanceof Error ? cause.message : "Unable to load property listings.");
         }
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -616,11 +637,22 @@ function AdminPropertyDirectory({ onAccessLost }) {
           disabled={loading}
           onClick={() => setReload((value) => value + 1)}
         >
-          <RefreshCw size={16} /> Refresh
+          {loading ? <LoadingSpinner size="small" decorative inheritColor /> : <RefreshCw size={16} />} Refresh
         </button>
       </div>
 
-      {data && (
+      {loading ? (
+        <SkeletonRegion label="Loading property directory totals…">
+          <div className="ad-stats">
+            {["Total listings", "Published", "Available rooms"].map((label) => (
+              <div className="ad-stat" key={label}>
+                <div className="ad-stat-label">{label}</div>
+                <Skeleton variant="title" width="50%" />
+              </div>
+            ))}
+          </div>
+        </SkeletonRegion>
+      ) : data && (
         <div className="ad-stats" aria-label="Property directory totals">
           <div className="ad-stat">
             <div className="ad-stat-label"><Building2 size={17} /> Total listings</div>
@@ -681,7 +713,21 @@ function AdminPropertyDirectory({ onAccessLost }) {
       )}
 
       {loading ? (
-        <div className="ad-state" role="status">Loading dorm listings…</div>
+        <SkeletonRegion label="Loading dorm listings…">
+          <div className="ap-list">
+            {Array.from({ length: 3 }, (_, index) => (
+              <article className="ap-card" key={index}>
+                <div className="dormora-ui-skeleton-stack">
+                  <Skeleton variant="title" width="60%" />
+                  <Skeleton width="45%" />
+                  <div className="ap-grid">
+                    {Array.from({ length: 3 }, (_, field) => <div className="ap-detail dormora-ui-skeleton-stack" key={field}><Skeleton width="75%" /><Skeleton variant="title" width="55%" /></div>)}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </SkeletonRegion>
       ) : !error && data && data.properties.length === 0 ? (
         <div className="ad-state" role="status">
           No dorm listings match your search and status filter.
@@ -829,7 +875,7 @@ function AdminSystemOverview() {
         }
       } catch (cause) {
         if (!controller.signal.aborted) {
-          setError(cause instanceof Error ? cause.message : "Unable to load overview.");
+          setError(navigator.onLine === false ? "Check your internet connection." : cause instanceof TypeError ? "Unable to load overview." : cause instanceof Error ? cause.message : "Unable to load overview.");
         }
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -856,14 +902,14 @@ function AdminSystemOverview() {
           disabled={loading}
           onClick={() => setRefreshKey((key) => key + 1)}
         >
-          <RefreshCw size={16} /> Refresh overview
+          {loading ? <LoadingSpinner size="small" decorative inheritColor /> : <RefreshCw size={16} />} Refresh overview
         </button>
       </div>
       <div className="ao-grid" aria-live="polite">
         {cards.map(([label, value, Icon]) => (
           <div className="ao-metric" key={label}>
             <div className="ao-label"><Icon size={17} /> {label}</div>
-            <div className="ao-count">{loading ? "…" : error ? "—" : value ?? "—"}</div>
+            <div className="ao-count">{loading ? <Skeleton variant="title" width="55%" /> : error ? "—" : value ?? "—"}</div>
           </div>
         ))}
       </div>
@@ -1578,9 +1624,7 @@ function ProtectedWorkspace({
           }}
         >
           {state.kind === "checking" && (
-            <p role="status">
-              Verifying your Dormora session with FastAPI…
-            </p>
+            <LoadingPanel label="Verifying your Dormora session…" />
           )}
 
           {state.kind === "disabled" && (
@@ -1627,10 +1671,7 @@ function ProtectedWorkspace({
           )}
 
           {state.kind === "ready" && !ready && (
-            <p role="status">
-              Your displayed session deadline has passed.
-              Rechecking with FastAPI…
-            </p>
+            <LoadingPanel label="Your displayed session deadline has passed. Rechecking your session…" />
           )}
 
           {ready && (

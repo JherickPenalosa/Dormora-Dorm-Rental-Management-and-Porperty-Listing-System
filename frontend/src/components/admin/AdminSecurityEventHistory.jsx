@@ -8,12 +8,15 @@
  * No report data is stored in localStorage or rendered as raw HTML.
  */
 
+import { DORMORA_API_BASE_URL } from "../../services/dormoraApi.js";
 import { useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
+import Skeleton, { SkeletonRegion } from "../ui/Skeleton.jsx";
+import LoadingSpinner from "../ui/LoadingSpinner.jsx";
 
 // Keep these values identical to the current App.jsx until its shared
 // configuration is moved to one place in a later refactor.
-const API_BASE = "http://localhost:8000";
+const API_BASE = DORMORA_API_BASE_URL;
 const ACTION_BUTTON_STYLE = {
   padding: "12px 18px",
   borderRadius: 10,
@@ -199,7 +202,9 @@ function AdminSecurityEventHistory({ onAccessLost }) {
       } catch (error) {
         if (controller.signal.aborted || error?.name === "AbortError") return;
         setHistoryState({
-          kind: "error", message: "Could not connect to the event history endpoint.",
+          kind: "error", message: typeof navigator !== "undefined" && navigator.onLine === false
+            ? "Check your internet connection and retry event history."
+            : "Could not retrieve security event history. Please try again.",
         });
       }
     }
@@ -322,7 +327,9 @@ function AdminSecurityEventHistory({ onAccessLost }) {
             style={ACTION_BUTTON_STYLE}>Clear filters</button>
           <button type="button" onClick={() => setHistoryRevision((revision) => revision + 1)}
             disabled={historyState.kind === "loading"} style={ACTION_BUTTON_STYLE}>
-            <RefreshCw size={15} style={{ verticalAlign: "middle" }} /> Refresh history
+            {historyState.kind === "loading"
+              ? <LoadingSpinner size="small" decorative inheritColor />
+              : <RefreshCw size={15} style={{ verticalAlign: "middle" }} />} {historyState.kind === "loading" ? "Loading history…" : "Refresh history"}
           </button>
         </div>
       </form>
@@ -331,7 +338,27 @@ function AdminSecurityEventHistory({ onAccessLost }) {
         Applied: {filterLabels.join(" · ")}
       </p>}
       {historyState.kind === "loading" && (
-        <p role="status" style={{ marginTop: 15 }}>Loading filtered security events…</p>
+        <SkeletonRegion label="Loading filtered security events…">
+          <p style={{ marginTop: 15 }}>Loading filtered security events…</p>
+          <div style={{ ...panel, overflowX: "auto" }}>
+            <table style={{ width: "100%", minWidth: 780, borderCollapse: "collapse", textAlign: "left", fontSize: 12 }}>
+              <thead><tr>
+                {["Event", "Outcome", "Username", "IP address", "Browser/device", "Occurred (PHT)"].map((label) => (
+                  <th key={label} scope="col" style={th}>{label}</th>
+                ))}
+              </tr></thead>
+              <tbody>
+                {Array.from({ length: 5 }, (_, index) => (
+                  <tr key={index}>
+                    {Array.from({ length: 6 }, (_, column) => (
+                      <td key={column} style={td}><Skeleton width="85%" height={14} /></td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </SkeletonRegion>
       )}
       {historyState.kind === "error" && (
         <div role="alert" style={{ ...panel, padding: 16, marginTop: 14 }}>

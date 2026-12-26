@@ -165,7 +165,7 @@ def _check_environment_and_database() -> None:
 
     if not (
         IP_FAILURE_THRESHOLD == 10
-        and SESSION_IDLE_TIMEOUT_MINUTES == 15
+        and SESSION_IDLE_TIMEOUT_MINUTES == 60
         and CHALLENGE_TTL_SECONDS == 900
         and EXPIRY.total_seconds() == 300
         and COOLDOWN.total_seconds() == 60

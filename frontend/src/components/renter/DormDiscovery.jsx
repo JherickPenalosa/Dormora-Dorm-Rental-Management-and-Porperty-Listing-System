@@ -14,6 +14,10 @@ import {
   ShieldCheck, SlidersHorizontal, X,
 } from "lucide-react";
 
+import { SkeletonPropertyCard } from "../ui/Skeleton";
+import { LoadingSpinner } from "../ui/LoadingSpinner";
+import { useConnectivity } from "../../hooks/useConnectivity";
+
 import discoveryArt from "../../assets/dorm-discovery.png";
 import "../../styles/components/dorm-discovery.css";
 
@@ -242,7 +246,7 @@ function InquiryForm({ property }) {
       </p>
 
       {checking && (
-        <div className="dd-notice" role="status"><RefreshCw size={17} /><span>Checking your existing inquiries...</span></div>
+        <div className="dd-notice" role="status"><LoadingSpinner size="small" decorative /><span>Checking your existing inquiries...</span></div>
       )}
       {!checking && pendingInquiry && (
         <div className="dd-notice" role="status">
@@ -295,7 +299,7 @@ function InquiryForm({ property }) {
               )}
               <button className="dd-button primary" type="submit"
                 disabled={checking || submitting || feedback?.type === "uncertain"}>
-                {submitting ? <RefreshCw size={16} /> : <Send size={16} />}
+                {submitting ? <LoadingSpinner size="small" inheritColor decorative /> : <Send size={16} />}
                 {submitting ? "Submitting..." : "Send Inquiry"}
               </button>
             </div>
@@ -444,6 +448,7 @@ function DiscoveryDetail({ property, onBack }) {
 
 export default function DormDiscovery({ account, onBack }) {
   const isRenter = account?.role === "renter";
+  const { isOffline } = useConnectivity();
   const [search, setSearch] = useState("");
   const [sortOrder, setSortOrder] = useState("newest");
   const [availableOnly, setAvailableOnly] = useState(false);
@@ -531,9 +536,9 @@ export default function DormDiscovery({ account, onBack }) {
   if (selectedId !== null) {
     return <section className="dd-page">
       {detailLoading ? (
-        <div className="dd-state" role="status"><RefreshCw size={33} /><h3>Loading Property Details</h3><p>Retrieving the latest information from Dormora.</p></div>
+        <div className="dd-state" role="status"><LoadingSpinner size="large" decorative /><h3>Loading Property Details</h3><p>Retrieving the latest information from Dormora.</p></div>
       ) : detailError ? (
-        <div className="dd-state" role="alert"><Building2 size={33} /><h3>Property Unavailable</h3><p>{detailError}</p>
+        <div className="dd-state" role="alert"><Building2 size={33} /><h3>Property Unavailable</h3><p>{isOffline ? "Check your internet connection, then return to results and try again." : (detailError === "Failed to fetch" ? "Unable to retrieve property details. Return to results and try again." : detailError)}</p>
           <button className="dd-button" type="button" onClick={returnToResults}><ArrowLeft size={16} /> Back to Results</button></div>
       ) : selectedProperty ? (
         <DiscoveryDetail key={selectedProperty.id} property={selectedProperty} onBack={returnToResults} />
@@ -565,12 +570,12 @@ export default function DormDiscovery({ account, onBack }) {
       <div className="dd-filter-row" aria-live="polite">
         <p>{loading ? "Loading published listings..." : error ? "Listings unavailable" : `${visibleProperties.length} ${visibleProperties.length === 1 ? "property" : "properties"} found`}</p>
         <label className="dd-filter"><input type="checkbox" checked={availableOnly} onChange={(event) => setAvailableOnly(event.target.checked)} /> Available rooms only</label>
-        <button className="dd-button" type="button" onClick={() => setReloadCount(value => value + 1)} disabled={loading}><RefreshCw size={16} /> Refresh</button>
+        <button className="dd-button" type="button" onClick={() => setReloadCount(value => value + 1)} disabled={loading} aria-busy={loading}>{loading ? <LoadingSpinner size="small" inheritColor decorative /> : <RefreshCw size={16} />} Refresh</button>
       </div>
       {loading ? (
-        <div className="dd-grid" aria-hidden="true">{[1,2,3].map(id => <div key={id} className="dd-skeleton" />)}</div>
+        <div className="dd-grid" aria-hidden="true">{[1,2,3].map(id => <SkeletonPropertyCard key={id} />)}</div>
       ) : error ? (
-        <div className="dd-state" role="alert"><Building2 size={36} /><h3>Unable to Load Dorms</h3><p>{error}</p>
+        <div className="dd-state" role="alert"><Building2 size={36} /><h3>Unable to Load Dorms</h3><p>{isOffline ? "Check your internet connection and try again." : (error === "Failed to fetch" ? "Unable to retrieve dorm listings. Please try again in a moment." : error)}</p>
           <button className="dd-button primary" type="button" onClick={() => setReloadCount((value) => value + 1)}><RefreshCw size={16} /> Try Again</button></div>
       ) : visibleProperties.length === 0 ? (
         <div className="dd-state"><Search size={36} /><h3>{search.trim() || availableOnly ? "No matching properties" : "No properties published yet"}</h3>

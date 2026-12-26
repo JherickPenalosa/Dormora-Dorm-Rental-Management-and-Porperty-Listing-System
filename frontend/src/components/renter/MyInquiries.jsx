@@ -38,6 +38,8 @@ import {
 } from "lucide-react";
 
 import "../../styles/components/my-inquiries.css";
+import Skeleton, { SkeletonRecord, SkeletonRegion } from "../ui/Skeleton.jsx";
+import { LoadingSpinner } from "../ui/LoadingSpinner.jsx";
 
 const API_BASE = DORMORA_API_BASE_URL;
 const INQUIRIES_PATH = "/api/rental-inquiries";
@@ -68,6 +70,16 @@ function apiError(response, data, fallback) {
   if (response.status === 429) return "Too many requests. Please try again later.";
   if (typeof data?.detail === "string" && response.status < 500) return data.detail;
   return fallback;
+}
+
+function retrievalMessage(message, fallback) {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return "Check your internet connection and try again.";
+  }
+  if (/^(failed to fetch|networkerror.*|load failed|network request failed)$/i.test(message || "")) {
+    return fallback;
+  }
+  return message || fallback;
 }
 
 function formatDateTime(value, part) {
@@ -272,14 +284,14 @@ function InquiryConversation({ inquiryId }) {
         <h3><MessagesSquare size={19} /> Conversation</h3>
         <button type="button" className="mi-button"
           onClick={refreshThread} disabled={loading || sending}>
-          <RefreshCw size={15} /> Refresh Messages
+          {loading ? <LoadingSpinner size="small" inheritColor decorative /> : <RefreshCw size={15} />} Refresh Messages
         </button>
       </div>
 
       {loading ? (
-        <p className="mi-thread-note" role="status">Loading private messages...</p>
+        <p className="mi-thread-note" role="status"><LoadingSpinner size="small" decorative /> Loading private messages...</p>
       ) : loadError ? (
-        <div className="mi-thread-feedback error" role="alert">{loadError}</div>
+        <div className="mi-thread-feedback error" role="alert">{retrievalMessage(loadError, "Unable to retrieve messages. Please try again.")}</div>
       ) : (
         <>
           <p className="mi-thread-note">
@@ -324,7 +336,7 @@ function InquiryConversation({ inquiryId }) {
                 <small className="df-muted">{replyText.length}/1000 characters</small>
                 <button className="mi-button primary" type="submit"
                   disabled={!canReply || sending || !replyText.trim()}>
-                  <Send size={15} /> {sending ? "Sending..." : "Send Reply"}
+                  {sending ? <LoadingSpinner size="small" inheritColor decorative /> : <Send size={15} />} {sending ? "Sending..." : "Send Reply"}
                 </button>
               </div>
             </form>
@@ -537,7 +549,7 @@ export default function MyInquiries({ account, onBack }) {
           )}
           <button type="button" className="mi-button" onClick={refresh}
             disabled={loading || busyId !== null}>
-            <RefreshCw size={16} /> Refresh
+            {loading ? <LoadingSpinner size="small" inheritColor decorative /> : <RefreshCw size={16} />} Refresh
           </button>
         </div>
       </div>
@@ -551,7 +563,7 @@ export default function MyInquiries({ account, onBack }) {
         ].map(([value, label, count, Icon]) => (
           <button type="button" className={`mi-stat ${value}`} key={value}
             aria-pressed={statusFilter === value} onClick={() => setStatusFilter(value)}>
-            <Icon size={19} /> {label}<strong>{count}</strong>
+            <Icon size={19} /> {label}<strong>{loading ? <Skeleton width={32} height={20} /> : error ? "—" : count}</strong>
           </button>
         ))}
       </div>
@@ -595,14 +607,15 @@ export default function MyInquiries({ account, onBack }) {
       </p>
 
       {loading ? (
-        <div className="mi-state" role="status">
-          <div className="mi-skeleton" />
-          <p>Retrieving your inquiry history from Dormora.</p>
-        </div>
+        <SkeletonRegion label="Retrieving your inquiry history from Dormora.">
+          <div className="dormora-ui-skeleton-card">
+            {[0, 1, 2].map((index) => <SkeletonRecord key={index} />)}
+          </div>
+        </SkeletonRegion>
       ) : error ? (
         <div className="mi-state" role="alert">
           <XCircle size={33} /><h3>Unable to Load Inquiries</h3>
-          <p>{error}</p>
+          <p>{retrievalMessage(error, "Unable to retrieve inquiries. Please try again.")}</p>
           <button type="button" className="mi-button primary" onClick={refresh}>Try Again</button>
         </div>
       ) : visible.length === 0 ? (
@@ -685,6 +698,7 @@ export default function MyInquiries({ account, onBack }) {
                     <button type="button" className="mi-button danger"
                       disabled={busyId !== null || outcomeUncertainId !== null}
                       onClick={() => withdrawInquiry(item.id)}>
+                      {busyId === item.id && <LoadingSpinner size="small" inheritColor decorative />}
                       {busyId === item.id ? "Withdrawing..." : "Confirm Withdrawal"}
                     </button>
                   </div>

@@ -1,0 +1,105 @@
+/* Dormora UI states — opt-in presentation primitives.
+   Import alongside the future shared UI components. */
+.dormora-ui-skeleton {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  border-radius: 8px;
+  background: var(--soft, #edf7f2);
+  background: color-mix(in srgb, var(--soft, #edf7f2) 65%, var(--border, #e1ebe6));
+  pointer-events: none;
+}
+.dormora-ui-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, var(--card, #fff) 50%, transparent 80%);
+  opacity: .45;
+  transform: translateX(-100%);
+  animation: dormora-ui-shimmer 1.8s ease-in-out infinite;
+}
+@keyframes dormora-ui-shimmer {
+  100% { transform: translateX(100%); }
+}
+.dormora-ui-skeleton--text { height: 12px; width: 100%; }
+.dormora-ui-skeleton--title { height: 28px; width: 65%; }
+.dormora-ui-skeleton--button { height: 44px; width: 120px; max-width: 100%; border-radius: 10px; }
+.dormora-ui-skeleton--avatar { width: 44px; height: 44px; border-radius: 50%; flex: 0 0 auto; }
+.dormora-ui-skeleton--image { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; }
+.dormora-ui-skeleton--illustration { width: clamp(90px, 13vw, 148px); aspect-ratio: 1; flex: 0 0 auto; border-radius: 16px; }
+.dormora-ui-skeleton-stack { display: grid; gap: 12px; min-width: 0; }
+.dormora-ui-skeleton-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-width: 0; }
+.dormora-ui-skeleton-card,
+.dormora-ui-skeleton-banner,
+.dormora-ui-loading-panel {
+  box-sizing: border-box;
+  min-width: 0;
+  border: 1px solid var(--border, #e1ebe6);
+  background: var(--card, #fff);
+  color: var(--text, #172b29);
+  border-radius: 18px;
+}
+.dormora-ui-skeleton-card { display: grid; gap: 12px; padding: 20px; }
+.dormora-ui-skeleton-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(12px, 2vw, 28px);
+  padding: 20px clamp(18px, 3vw, 36px);
+  border-radius: 20px;
+  background: linear-gradient(110deg, var(--banner, var(--hero, #e4f2eb)) 40%, var(--card, #fff));
+}
+.dormora-ui-skeleton-banner > .dormora-ui-skeleton-stack { flex: 1 1 0; }
+.dormora-ui-spinner {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  vertical-align: middle;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  border-radius: 50%;
+  color: var(--primary, #087260);
+  animation: dormora-ui-spin .8s linear infinite;
+}
+.dormora-ui-spinner--small { width: 16px; height: 16px; }
+.dormora-ui-spinner--large { width: 36px; height: 36px; border-width: 3px; }
+.dormora-ui-spinner--inherit { color: inherit; }
+@keyframes dormora-ui-spin { to { transform: rotate(360deg); } }
+.dormora-ui-loading-panel {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  min-height: 160px;
+  padding: 24px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.dormora-ui-loading-label { margin: 0; font-size: 14px; color: var(--muted, #657670); }
+.dormora-ui-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+@media (max-width: 700px) {
+  .dormora-ui-skeleton-banner { padding: 16px; }
+  .dormora-ui-skeleton--illustration { width: 76px; }
+}
+@media (max-width: 480px) {
+  .dormora-ui-skeleton-banner .dormora-ui-skeleton--illustration { display: none; }
+  .dormora-ui-skeleton-card { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dormora-ui-skeleton::after { animation: none; display: none; }
+  .dormora-ui-spinner { animation: none; }
+}

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/dormora_mark.dart';
+
 class AuthThemeControl extends InheritedWidget {
   const AuthThemeControl({
     super.key,
@@ -29,25 +31,7 @@ class AuthHeader extends StatelessWidget implements PreferredSizeWidget {
       centerTitle: false,
       toolbarHeight: 64,
       titleSpacing: back ? 0 : 20,
-      title: Row(
-        children: [
-          Icon(Icons.home_outlined, color: colors.primary, size: 32),
-          const SizedBox(width: 5),
-          const Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                'Dormora',
-                style: TextStyle(
-                  fontSize: 23,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -1,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+      title: const DormoraWordmark(),
       actions: [
         if (showTheme && control != null)
           Padding(
@@ -161,8 +145,51 @@ class AuthNoticeCard extends StatelessWidget {
 }
 
 /// Local styling keeps dashboard and account fields independent of the auth forms.
+class AuthBackground extends StatelessWidget {
+  const AuthBackground({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final ink = dark ? const Color(0x0f60cdb1) : const Color(0x17087260);
+    final clear = ink.withAlpha(0);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (!MediaQuery.highContrastOf(context))
+          IgnorePointer(
+            child: RepaintBoundary(
+              child: ShaderMask(
+                blendMode: BlendMode.srcIn,
+                shaderCallback: (bounds) => LinearGradient(
+                  colors: [ink, clear, clear, ink],
+                  stops: const [0, .48, .52, 1],
+                ).createShader(bounds),
+                child: Image.asset(
+                  'assets/images/auth-contours.png',
+                  scale: 3,
+                  fit: BoxFit.none,
+                  alignment: Alignment.topCenter,
+                  repeat: ImageRepeat.repeat,
+                  excludeFromSemantics: true,
+                ),
+              ),
+            ),
+          ),
+        SafeArea(child: child),
+      ],
+    );
+  }
+}
+
 class AuthFormSurface extends StatelessWidget {
-  const AuthFormSurface({super.key, required this.child});
+  const AuthFormSurface({
+    super.key,
+    required this.child,
+    this.patterned = false,
+  });
+  final bool patterned;
   final Widget child;
   @override
   Widget build(BuildContext context) {
@@ -173,6 +200,13 @@ class AuthFormSurface extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: color, width: width),
         );
+    final content = Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 540),
+        child: child,
+      ),
+    );
     return Theme(
       data: theme.copyWith(
         inputDecorationTheme: theme.inputDecorationTheme.copyWith(
@@ -192,15 +226,9 @@ class AuthFormSurface extends StatelessWidget {
           floatingLabelStyle: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
-      child: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 540),
-            child: child,
-          ),
-        ),
-      ),
+      child: patterned
+          ? AuthBackground(child: content)
+          : SafeArea(child: content),
     );
   }
 }

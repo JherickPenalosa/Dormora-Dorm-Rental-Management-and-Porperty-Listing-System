@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../core/dormora_mark.dart';
 import '../../core/network/api.dart';
+
+import '../auth/auth_layout.dart';
 
 enum Entry { login, register, recovery }
 
@@ -42,8 +45,8 @@ class _PreviewState extends State<Preview> {
     assert(widget.entry != Entry.login);
     final register = widget.entry == Entry.register;
     return Scaffold(
-      appBar: AppBar(title: const Text('Dormora')),
-      body: SafeArea(
+      appBar: AppBar(title: const DormoraWordmark()),
+      body: AuthBackground(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 510),

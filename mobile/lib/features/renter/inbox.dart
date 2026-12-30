@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/dormora_mark.dart';
 import '../../core/network/api.dart';
 import 'feed.dart';
 import 'renter_intro.dart';
@@ -922,7 +923,7 @@ class _InquiryArt extends StatelessWidget {
                     radius: 40,
                     backgroundColor: colors.primary.withValues(alpha: .09),
                   ),
-                  const Icon(Icons.home_outlined, size: 76),
+                  const DormoraMark(size: 76),
                   Positioned(
                     left: 4,
                     bottom: 6,

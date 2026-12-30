@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'owner_access.dart';
 import '../renter/renter_intro.dart';
 
+import '../../core/dormora_mark.dart';
 import '../../core/network/api.dart';
 import '../renter/feed.dart' show date, peso;
 
@@ -722,11 +723,7 @@ class _TenantArt extends StatelessWidget {
                 Positioned(
                   top: 4,
                   right: 6,
-                  child: Icon(
-                    Icons.home_outlined,
-                    size: 72,
-                    color: colors.primary,
-                  ),
+                  child: const DormoraMark(size: 72),
                 ),
                 Positioned(
                   bottom: 6,

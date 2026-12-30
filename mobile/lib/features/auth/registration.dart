@@ -306,6 +306,7 @@ class _RegistrationState extends State<Registration> {
       child: Scaffold(
         appBar: const AuthHeader(back: true),
         body: AuthFormSurface(
+          patterned: true,
           child: SingleChildScrollView(
             controller: scroll,
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),

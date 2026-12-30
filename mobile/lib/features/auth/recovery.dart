@@ -232,6 +232,7 @@ class _RecoveryState extends State<Recovery> {
       child: Scaffold(
         appBar: const AuthHeader(back: true),
         body: AuthFormSurface(
+          patterned: true,
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
             child: Column(

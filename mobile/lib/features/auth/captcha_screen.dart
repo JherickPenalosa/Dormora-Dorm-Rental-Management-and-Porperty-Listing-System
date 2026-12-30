@@ -48,7 +48,7 @@ class CaptchaScreen extends StatelessWidget {
     return Scaffold(
       // Keep the theme selected when the provider widget was created.
       appBar: const AuthHeader(back: true, showTheme: false),
-      body: SafeArea(
+      body: AuthBackground(
         child: Column(
           children: [
             Container(

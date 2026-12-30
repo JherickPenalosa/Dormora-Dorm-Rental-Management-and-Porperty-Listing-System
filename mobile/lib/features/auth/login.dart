@@ -172,6 +172,7 @@ class _LoginState extends State<Login> {
       child: Scaffold(
         appBar: const AuthHeader(back: true),
         body: AuthFormSurface(
+          patterned: true,
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
             child: Column(

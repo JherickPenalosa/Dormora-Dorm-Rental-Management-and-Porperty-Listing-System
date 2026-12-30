@@ -43,7 +43,7 @@ class _PrivacyNoticeState extends State<_PrivacyNotice> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: const AuthHeader(back: true),
-      body: SafeArea(
+      body: AuthBackground(
         child: Column(
           children: [
             ValueListenableBuilder<double>(

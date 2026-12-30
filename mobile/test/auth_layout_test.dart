@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/main.dart';
+import 'package:mobile/core/dormora_mark.dart';
+import 'package:mobile/features/auth/auth_layout.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -25,11 +27,38 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  testWidgets('Public screens share contours and hide them in high contrast', (
+    t,
+  ) async {
+    await open(t, const Size(375, 812));
+    final contours = find.image(
+      const ExactAssetImage('assets/images/auth-contours.png', scale: 3),
+    );
+    expect(contours, findsOneWidget);
+    await tap(t, 'Privacy Notice');
+    expect(contours, findsOneWidget);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await tap(t, 'Log In');
+    expect(contours, findsOneWidget);
+    await t.pumpWidget(
+      const MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(highContrast: true),
+          child: AuthBackground(child: SizedBox()),
+        ),
+      ),
+    );
+    expect(contours, findsNothing);
+  });
+
   testWidgets(
     'Owner profile survives theme change and validation on narrow screens',
     (t) async {
       await open(t, const Size(320, 640));
+      expect(find.byType(DormoraMark), findsOneWidget);
       await tap(t, 'Create Account');
+      expect(find.byType(DormoraWordmark), findsOneWidget);
       await tap(t, 'Property Owner');
       await tap(t, 'Continue');
       expect(find.text('Step 2 of 5'), findsOneWidget);

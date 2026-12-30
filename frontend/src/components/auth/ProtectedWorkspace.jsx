@@ -10,6 +10,7 @@
  */
 
 import { DORMORA_API_BASE_URL } from "../../services/dormoraApi.js";
+import LogoutConfirmDialog from "./LogoutConfirmDialog";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Link,
@@ -935,6 +936,7 @@ function ProtectedWorkspace({
   const [hideAccountDetails, setHideAccountDetails] = useState(readHideDetailsSetting);
   const [adminSection, setAdminSection] = useState("dashboard");
 
+  const logoutDialog = useRef(null);
   const actionInFlight = useRef(false);
   const userRequestedCheck = useRef(false);
 
@@ -1173,6 +1175,7 @@ function ProtectedWorkspace({
 
       setState({ kind: "signed-out" });
       navigate("/login", { replace: true });
+      return true;
     } catch {
       setMessage({
         kind: "error",
@@ -1215,6 +1218,8 @@ function ProtectedWorkspace({
   // security screen. The floating shortcut is no longer rendered.
   // Admins retain their independent monitoring workspace.
 
+  const requestLogout = () => logoutDialog.current?.showModal();
+  const confirmation = <LogoutConfirmDialog ref={logoutDialog} onConfirm={signOut} />;
   const accountView =
     new URLSearchParams(location.search).get("view") === "account";
 
@@ -1227,6 +1232,7 @@ function ProtectedWorkspace({
   ) {
     return (
       <div className={themeClass}>
+        {confirmation}
         <RoleHome
           account={account}
           darkMode={darkMode}
@@ -1236,12 +1242,7 @@ function ProtectedWorkspace({
               navigate(`${location.pathname}?view=account`);
             }
           }}
-          onLogout={() => {
-            // Open the existing account screen first so that any
-            // logout error remains visible.
-            navigate(`${location.pathname}?view=account`);
-            signOut();
-          }}
+          onLogout={requestLogout}
         />
 
       </div>
@@ -1260,6 +1261,7 @@ function ProtectedWorkspace({
     return (
       <div className={`${themeClass} ds-screen`}>
 
+        {confirmation}
         <header className="ds-topbar">
           <div className="ds-brand"><House size={27} /> Dormora</div>
           <div className="ds-top-actions">
@@ -1454,16 +1456,16 @@ function ProtectedWorkspace({
 
               <div className="ds-row">
                 <div>
-                  <p className="ds-row-title">Sign out</p>
+                  <p className="ds-row-title">Log Out</p>
                   <p className="ds-row-sub">End your current session on this device.</p>
                 </div>
                 <button
                   className="ds-button danger"
                   type="button"
                   disabled={busy}
-                  onClick={signOut}
+                  onClick={requestLogout}
                 >
-                  <LogOut size={16} /> Sign out
+                  <LogOut size={16} /> Log Out
                 </button>
               </div>
 
@@ -1518,11 +1520,12 @@ function ProtectedWorkspace({
     return (
       <div className={themeClass}>
         <style>{ADMIN_DIRECTORY_STYLES}</style>
+        {confirmation}
         <AdminShell
           account={account} remaining={remaining} busy={busy} message={message}
           section={adminSection} onSelect={setAdminSection}
           darkMode={darkMode} onToggleTheme={onToggleTheme}
-          checkSession={checkSession} refreshSession={refreshSession} signOut={signOut}
+          checkSession={checkSession} refreshSession={refreshSession} signOut={requestLogout}
           passwordOpen={passwordChangeOpen} onPassword={() => setPasswordChangeOpen(open => !open)}
         >
           {passwordPanel}
@@ -1562,6 +1565,7 @@ function ProtectedWorkspace({
         color: "var(--text)",
       }}
     >
+      {ready && confirmation}
       <header className="site-header">
         <div className="page-container header-content">
           <Link className="brand" to="/">
@@ -1874,14 +1878,14 @@ function ProtectedWorkspace({
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={signOut}
+                  onClick={requestLogout}
                   style={ACTION_BUTTON_STYLE}
                 >
                   <LogOut
                     size={16}
                     style={{ verticalAlign: "middle" }}
                   />
-                  {" "}Sign out
+                  {" "}Log Out
                 </button>
               </div>
 

@@ -44,7 +44,7 @@ export default function AdminShell({ account, remaining, busy, message, section,
         <button disabled={busy} aria-expanded={passwordOpen} onClick={() => run(onPassword)}>
           <KeyRound size={17}/>{passwordOpen ? "Close password form" : "Change password"}
         </button>
-        <button disabled={busy} onClick={() => run(signOut)}><LogOut size={17}/> Sign out</button>
+        <button disabled={busy} onClick={signOut}><LogOut size={17}/> Log Out</button>
       </div>
     </div>
   );

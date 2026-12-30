@@ -23,6 +23,7 @@
   remains the authority for authentication and role authorization.
 */
 import { DORMORA_API_BASE_URL } from "../services/dormoraApi.js";
+import LogoutConfirmDialog from "../components/auth/LogoutConfirmDialog";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -260,6 +261,7 @@ function LoginPage({ darkMode, onToggleTheme }) {
   const [stage, setStage] = useState("password"); // password | otp | confirming | authenticated
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
+  const logoutDialog = useRef(null);
   const pending = useRef(false);
   const [feedback, setFeedback] = useState(null);
   // UI-only counter for this page visit; backend owns actual lockout state.
@@ -587,6 +589,7 @@ function LoginPage({ darkMode, onToggleTheme }) {
         setExpiresAt("");
         showSuccess("Signed out. The PostgreSQL session was revoked.");
         resetCaptcha();
+        return true;
       } else {
         showError(
           "Could not confirm logout. Retry or inspect the backend; do not assume the session was revoked.",
@@ -609,6 +612,7 @@ function LoginPage({ darkMode, onToggleTheme }) {
           : "dormora light-mode login-page"
       }
     >
+      <LogoutConfirmDialog ref={logoutDialog} onConfirm={handleLogout} />
       <header className="site-header">
         <div className="page-container header-content">
           <Link className="brand" to="/">
@@ -911,8 +915,8 @@ function LoginPage({ darkMode, onToggleTheme }) {
                       <RefreshCw size={16} /> Refresh session
                     </button>
                   )}
-                  <button type="button" onClick={handleLogout} disabled={busy}>
-                    Sign out
+                  <button type="button" onClick={() => logoutDialog.current.showModal()} disabled={busy}>
+                    Log Out
                   </button>
                 </div>
                 <p className="dormora-login-note">

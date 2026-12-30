@@ -221,7 +221,7 @@ class _AccountSettingsState extends State<AccountSettings> {
                 side: BorderSide(color: theme.colorScheme.error),
               ),
               icon: const Icon(Icons.logout),
-              label: const Text('Sign out'),
+              label: const Text('Log Out'),
             ),
           ],
         ),

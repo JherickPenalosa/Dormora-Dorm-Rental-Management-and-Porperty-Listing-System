@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/dormora_mark.dart';
 import '../../core/network/login_api.dart';
 import '../renter/dashboard.dart';
 import '../owner/dashboard.dart';
 import '../admin/dashboard.dart';
 import '../workspace/account_settings.dart';
+import '../workspace/logout_confirm_dialog.dart';
 
 class SessionGate extends StatefulWidget {
   const SessionGate({
@@ -31,6 +33,31 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
   bool busy = true, checking = true, hidden = false, finished = false;
   String note = '';
   Timer? timer;
+  DialogRoute<void>? logoutRoute;
+
+  void closeLogout() {
+    final route = logoutRoute;
+    logoutRoute = null;
+    if (route != null && route.isActive) route.navigator?.removeRoute(route);
+  }
+
+  Future<void> requestLogout() async {
+    if (busy || finished || logoutRoute != null) return;
+    final route = DialogRoute<void>(
+      context: context,
+      builder: (_) => LogoutConfirmDialog(
+        confirm: () async {
+          if (!mounted || finished || busy || hidden) return false;
+          await check(logout: true);
+          return finished;
+        },
+      ),
+    );
+    logoutRoute = route;
+    await Navigator.of(context).push(route);
+    if (logoutRoute == route) logoutRoute = null;
+  }
+
   LoginApi get service => widget.service;
   @override
   void initState() {
@@ -53,6 +80,7 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
       setState(() => hidden = true);
+      if (!busy) closeLogout();
     } else if (state == AppLifecycleState.resumed && hidden) {
       setState(() => hidden = false);
       if (!busy) check();
@@ -60,6 +88,7 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
   }
 
   Future<void> finish(String message) async {
+    closeLogout();
     setState(() {
       busy = true;
       checking = true;
@@ -90,6 +119,7 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
       if (logout) {
         await service.logout();
         if (mounted) {
+          closeLogout();
           timer?.cancel();
           setState(() => finished = true);
           widget.onExit?.call();
@@ -220,7 +250,7 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
       note: note,
       verify: () => check(manual: true),
       refresh: () => check(renew: true),
-      logout: () => check(logout: true),
+      logout: requestLogout,
       changePassword: changePassword,
     );
     if (account.role == 'admin') {
@@ -271,7 +301,7 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
     return PopScope(
       canPop: false,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Dormora')),
+        appBar: AppBar(title: const DormoraWordmark()),
         body: session,
       ),
     );

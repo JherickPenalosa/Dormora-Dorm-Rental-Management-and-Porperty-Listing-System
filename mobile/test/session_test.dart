@@ -309,7 +309,24 @@ void main() {
     await select(t, 'Refresh session');
     await t.pumpAndSettle();
     expect(api.calls, ['me', 'session/refresh', 'me']);
-    await select(t, 'Sign out');
+    await select(t, 'Log Out');
+    expect(api.calls, ['me', 'session/refresh', 'me']);
+    await select(t, 'Cancel');
+    await select(t, 'Log Out');
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    await select(t, 'Log Out');
+    await t.tapAt(const Offset(5, 5));
+    await t.pumpAndSettle();
+    expect(api.calls, ['me', 'session/refresh', 'me']);
+    await select(t, 'Log Out');
+    api.offline = true;
+    await t.tap(find.widgetWithText(FilledButton, 'Log Out'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Logout couldn’t'), findsOneWidget);
+    api.offline = false;
+    await t.tap(find.widgetWithText(FilledButton, 'Log Out'));
     await t.pumpAndSettle();
     expect(api.calls.last, 'logout');
     expect(find.text('Landing'), findsOneWidget);
@@ -427,7 +444,7 @@ void main() {
     expect(api.calls, ['me']);
     await t.tap(find.text('Account'));
     await t.pumpAndSettle();
-    expect(find.text('Sign out'), findsOneWidget);
+    expect(find.text('Log Out'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
 
@@ -542,9 +559,14 @@ void main() {
     api.role = 'admin';
     await open(t);
     expect(find.text('Admin workspace'), findsOneWidget);
+    await t.tap(find.byIcon(Icons.person_outline));
+    await t.pumpAndSettle();
+    await select(t, 'Log Out');
+    expect(find.byType(AlertDialog), findsOneWidget);
     await t.pump(const Duration(minutes: 6));
     await t.pumpAndSettle();
     expect(find.text('Landing'), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
     expect(api.calls, ['me']);
   });
 

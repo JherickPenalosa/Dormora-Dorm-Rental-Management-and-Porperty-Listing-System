@@ -28,6 +28,45 @@ button { font: inherit; }
   margin: auto;
 }
 
+/* Contain the feature strip's negative margin so only the cards overlap the hero. */
+.landing .landing-details {
+  display: flow-root;
+}
+
+.dormora {
+  --contour-ink: rgb(8 114 96 / 9%);
+}
+
+.dormora.dark-mode {
+  --contour-ink: rgb(96 205 177 / 6%);
+}
+
+.dormora :is(.login-main, .register-main, .forgot-main) {
+  --shadow: 0 12px 36px rgb(20 65 53 / 10%), 0 2px 6px rgb(20 65 53 / 4%);
+}
+
+.dormora.dark-mode :is(.login-main, .register-main, .forgot-main) {
+  --shadow: 0 12px 36px rgb(0 0 0 / 28%);
+}
+
+@media screen and (forced-colors: none) {
+  .dormora.ds-screen,
+  .dormora :is(.login-main, .register-main, .forgot-main, .landing-details, .privacy-main) {
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(90deg, var(--contour-ink), transparent 48% 52%, var(--contour-ink));
+      mask: url("../assets/auth-contours.svg") center top / clamp(480px, 56vw, 920px) repeat;
+    }
+  }
+}
+
 /* 4. Shared header shell and Dormora branding */
 .site-header {
   position: sticky;
